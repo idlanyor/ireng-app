@@ -1,0 +1,6775 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Ireng Cloud API - Client",
+    "description": "REST API untuk client platform cloud hosting irengcloud.net. Akses manajemen LXC, KVM, App Server, billing, support tickets, dan lainnya. Gunakan Bearer token dari endpoint /login untuk autentikasi.",
+    "contact": {
+      "name": "Ireng Cloud Support",
+      "url": "https://irengcloud.net",
+      "email": "admin@ireng.uk"
+    },
+    "license": {
+      "name": "Proprietary"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://irengcloud.net/api",
+      "description": "Production Server"
+    },
+    {
+      "url": "http://localhost:8000/api",
+      "description": "Local Development"
+    }
+  ],
+  "paths": {
+    "/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Register a new user",
+        "description": "Create a new client account. An App Server namespace is provisioned automatically. Rate limited to 5 requests per minute.",
+        "operationId": "register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name",
+                  "email",
+                  "password",
+                  "whatsapp"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "John Doe"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 255,
+                    "example": "john@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "example": "secretpass"
+                  },
+                  "whatsapp": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "example": "+6281234567890"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registration successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "access_token": {
+                      "type": "string",
+                      "example": "1|abc123xyz456..."
+                    },
+                    "token_type": {
+                      "type": "string",
+                      "example": "Bearer"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Get authenticated user profile",
+        "description": "Retrieve the authenticated user's profile information.",
+        "operationId": "getProfile",
+        "responses": {
+          "200": {
+            "description": "Profile retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/profile/update": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Update user profile",
+        "description": "Update the authenticated user's profile information (name, email, whatsapp). Email cannot be changed while Google is connected.",
+        "operationId": "updateProfile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "whatsapp": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "example": "+6281234567890",
+                    "nullable": true
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "John Doe",
+                    "nullable": true
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 255,
+                    "example": "john@example.com",
+                    "nullable": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Profile updated successfully"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "422": {
+            "description": "Validation error or email change blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/profile/password": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Update password",
+        "description": "Update the authenticated user's password. If the user already has a password set, the current password must be provided and verified.",
+        "operationId": "updatePassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "new_password",
+                  "new_password_confirmation"
+                ],
+                "properties": {
+                  "current_password": {
+                    "description": "Required if user already has a password",
+                    "type": "string",
+                    "format": "password",
+                    "example": "oldpassword"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "example": "newpassword123"
+                  },
+                  "new_password_confirmation": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "newpassword123"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Password updated successfully"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "422": {
+            "description": "Validation error or incorrect current password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/profile/google/disconnect": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Disconnect Google account",
+        "description": "Disconnect the linked Google account from the user's profile. Requires the user to have a password set and to verify it before disconnecting.",
+        "operationId": "disconnectGoogle",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "current_password": {
+                    "description": "Current account password for verification",
+                    "type": "string",
+                    "format": "password",
+                    "example": "mypassword"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Google account disconnected successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Google account disconnected successfully"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Google account not connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "422": {
+            "description": "Password not set or incorrect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Login",
+        "description": "Authenticate a user with email and password. Returns a Bearer token for subsequent API requests. Rate limited to 5 requests per minute.",
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "john@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "secretpass"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "access_token": {
+                      "type": "string",
+                      "example": "1|abc123xyz456..."
+                    },
+                    "token_type": {
+                      "type": "string",
+                      "example": "Bearer"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Logout",
+        "description": "Revoke the current access token, effectively logging the user out.",
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "description": "Logged out successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/forgot-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Request password reset",
+        "description": "Generate a password reset token for the given email. Returns a success message regardless of whether the email exists to prevent enumeration. Rate limited to 3 requests per minute.",
+        "operationId": "forgotPassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "john@example.com"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reset token generated (or message returned regardless)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    },
+    "/reset-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Reset password",
+        "description": "Reset the user's password using a valid reset token. The token expires after 60 minutes. All existing sessions are revoked after a successful reset. Rate limited to 5 requests per minute.",
+        "operationId": "resetPassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "email",
+                  "token",
+                  "password",
+                  "password_confirmation"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "john@example.com"
+                  },
+                  "token": {
+                    "description": "Reset token received via email",
+                    "type": "string",
+                    "example": "abc123xyz..."
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "example": "newpassword123"
+                  },
+                  "password_confirmation": {
+                    "type": "string",
+                    "format": "password",
+                    "example": "newpassword123"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or expired reset token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    },
+    "/tokens": {
+      "get": {
+        "tags": [
+          "API Tokens"
+        ],
+        "summary": "List API tokens",
+        "description": "List all personal access tokens for the authenticated user",
+        "operationId": "f97e3398251d492e1418ad3a1525ffa1",
+        "responses": {
+          "200": {
+            "description": "Token list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "tokens": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ApiToken"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "API Tokens"
+        ],
+        "summary": "Create API token",
+        "description": "Create a new personal access token. The plain text token is only shown once.",
+        "operationId": "e78afa50df6b46efe4330edadb8217d7",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "description": "A descriptive name for the token",
+                    "type": "string",
+                    "example": "My CLI Token"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Token created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "token": {
+                      "description": "Plain text token (shown only once)",
+                      "type": "string",
+                      "example": "1|abc123xyz456..."
+                    },
+                    "name": {
+                      "type": "string",
+                      "example": "My CLI Token"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "422": {
+            "$ref": "#/components/schemas/ValidationErrorResponse"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tokens/{id}": {
+      "delete": {
+        "tags": [
+          "API Tokens"
+        ],
+        "summary": "Revoke API token",
+        "description": "Delete/revoke a specific API token",
+        "operationId": "642422a858f6b311589e8ed30d3a615d",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Token ID",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "404": {
+            "description": "Token not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/kvm/servers": {
+      "get": {
+        "tags": [
+          "KVM Servers"
+        ],
+        "summary": "List user's KVM servers",
+        "description": "Returns all KVM servers owned by the authenticated user, including the latest invoice for each.",
+        "operationId": "listKvmServers",
+        "responses": {
+          "200": {
+            "description": "Servers retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "servers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/KvmServerSchema"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/kvm/servers/{id}": {
+      "get": {
+        "tags": [
+          "KVM Servers"
+        ],
+        "summary": "Get KVM server details",
+        "description": "Returns detailed information for a specific KVM server including the latest invoice.",
+        "operationId": "showKvmServer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "KVM Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "server": {
+                      "$ref": "#/components/schemas/KvmServerSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/kvm/servers/{id}/renew": {
+      "post": {
+        "tags": [
+          "KVM Servers"
+        ],
+        "summary": "Renew a KVM server",
+        "description": "Creates a renewal invoice for the specified KVM server with QRIS payment.",
+        "operationId": "renewKvmServer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "KVM Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "months": {
+                    "description": "Number of months to renew",
+                    "type": "integer",
+                    "maximum": 24,
+                    "minimum": 1,
+                    "example": 1
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Renewal invoice created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Renewal invoice created"
+                    },
+                    "payment_url": {
+                      "type": "string",
+                      "example": "https://example.com/checkout/status/INV-20260101-ABCDEF"
+                    },
+                    "qr_content": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "invoice": {
+                      "$ref": "#/components/schemas/InvoiceSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server or product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid billing duration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment provider error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/landing": {
+      "get": {
+        "tags": [
+          "Landing"
+        ],
+        "summary": "Get public landing page settings and active products",
+        "description": "Returns all site settings as key-value pairs and a list of active products for the landing page.",
+        "operationId": "getLandingSettings",
+        "responses": {
+          "200": {
+            "description": "Landing page settings and products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "settings": {
+                      "description": "Key-value map of site settings",
+                      "type": "object"
+                    },
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProductSchema"
+                      }
+                    },
+                    "stats": {
+                      "description": "Aggregate landing page statistics",
+                      "properties": {
+                        "customers": {
+                          "description": "Number of client users",
+                          "type": "integer"
+                        },
+                        "servers": {
+                          "description": "Total provisioned servers across all platforms",
+                          "type": "integer"
+                        },
+                        "rating": {
+                          "description": "Average rating",
+                          "type": "number",
+                          "format": "float"
+                        },
+                        "reviews": {
+                          "description": "Number of reviews",
+                          "type": "integer"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/looking-glass": {
+      "post": {
+        "tags": [
+          "Looking Glass"
+        ],
+        "summary": "Run a network diagnostic command",
+        "description": "Execute ping, traceroute, or mtr against a specified host. Rate limited to 15 requests per minute.",
+        "operationId": "runLookingGlass",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "host",
+                  "command"
+                ],
+                "properties": {
+                  "host": {
+                    "description": "Target hostname or IP address (no private/reserved IPs)",
+                    "type": "string",
+                    "example": "google.com"
+                  },
+                  "command": {
+                    "description": "Network diagnostic command to run",
+                    "type": "string",
+                    "enum": [
+                      "ping",
+                      "traceroute",
+                      "mtr"
+                    ],
+                    "example": "ping"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Command output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "output": {
+                      "description": "Raw command output text",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access to private/reserved IPs or localhost denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate limit: 15 per minute)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to execute command",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lxc/nodes": {
+      "get": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "List available Proxmox nodes",
+        "description": "Returns a list of all available Proxmox nodes for LXC deployment.",
+        "operationId": "getLxcNodes",
+        "responses": {
+          "200": {
+            "description": "Nodes retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "nodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/templates": {
+      "get": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "List available OS templates for a node",
+        "description": "Returns available OS templates for the specified Proxmox node.",
+        "operationId": "getLxcTemplates",
+        "parameters": [
+          {
+            "name": "node",
+            "in": "query",
+            "description": "Proxmox node name",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "antidonasi-node4"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Templates retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers": {
+      "get": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "List user's LXC servers",
+        "description": "Returns all LXC servers owned by the authenticated user from database (fast).",
+        "operationId": "listLxcServers",
+        "responses": {
+          "200": {
+            "description": "Servers retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "servers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LxcServerSchema"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}": {
+      "get": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Get LXC server details",
+        "description": "Returns detailed information for a specific LXC server including live status, SSH port, and port forwards/domains from database (fast).",
+        "operationId": "showLxcServer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID or VMID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 101
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server details retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "server": {
+                      "$ref": "#/components/schemas/LxcServerSchema"
+                    },
+                    "real_status": {
+                      "type": "string",
+                      "example": "running",
+                      "nullable": true
+                    },
+                    "live_ssh_port": {
+                      "type": "integer",
+                      "example": 10022,
+                      "nullable": true
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/power": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Start or stop an LXC server",
+        "description": "Sends a power action (start or stop) to the specified LXC server.",
+        "operationId": "lxcPowerAction",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID or VMID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 101
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "stop"
+                    ],
+                    "example": "start"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Power action sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Server is suspended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to send power signal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/renew": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Renew an LXC server",
+        "description": "Creates a renewal invoice for the specified LXC server. Attempts balance payment first, then falls back to QRIS.",
+        "operationId": "renewLxcServer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "months": {
+                    "description": "Number of months to renew",
+                    "type": "integer",
+                    "maximum": 24,
+                    "minimum": 1,
+                    "example": 1
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Renewal invoice created or paid by balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Renewal invoice created"
+                    },
+                    "payment_url": {
+                      "type": "string",
+                      "example": "https://example.com/checkout/status/INV-20260101-ABCDEF"
+                    },
+                    "qr_content": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "invoice": {
+                      "$ref": "#/components/schemas/InvoiceSchema"
+                    },
+                    "paid_by_balance": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server or original order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid billing duration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment provider error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/repair-ssh": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Repair SSH access for an LXC server",
+        "description": "Attempts to repair SSH access and NAT rules for the specified LXC server.",
+        "operationId": "repairLxcSsh",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID or VMID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 101
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSH repair result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SSH repair failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/ports": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Add a port forward to an LXC server",
+        "description": "Creates a new port forwarding rule for the specified LXC server. External port is auto-assigned if not provided.",
+        "operationId": "addLxcPortForward",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "internal_port",
+                  "protocol"
+                ],
+                "properties": {
+                  "external_port": {
+                    "description": "External port (auto-assigned if omitted)",
+                    "type": "integer",
+                    "maximum": 65535,
+                    "minimum": 10000,
+                    "example": 20001,
+                    "nullable": true
+                  },
+                  "internal_port": {
+                    "type": "integer",
+                    "maximum": 65535,
+                    "minimum": 1,
+                    "example": 8080
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "tcp",
+                      "udp"
+                    ],
+                    "example": "tcp"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Port forward added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Port forward added successfully."
+                    },
+                    "forward": {
+                      "$ref": "#/components/schemas/LxcPortForwardSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or port unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/ports/{forwardId}": {
+      "delete": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Remove a port forward from an LXC server",
+        "description": "Deletes the specified port forwarding rule from the LXC server.",
+        "operationId": "removeLxcPortForward",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "forwardId",
+            "in": "path",
+            "description": "Port forward ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Port forward removed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server or port forward not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/domains": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Add a domain to an LXC server",
+        "description": "Adds a custom domain with reverse proxy configuration to the specified LXC server.",
+        "operationId": "addLxcDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "domain",
+                  "internal_port"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "example": "app.example.com"
+                  },
+                  "internal_port": {
+                    "type": "integer",
+                    "maximum": 65535,
+                    "minimum": 1,
+                    "example": 3000
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Domain added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Domain added successfully."
+                    },
+                    "domain": {
+                      "$ref": "#/components/schemas/LxcDomainSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or domain already taken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/domains/{domainId}": {
+      "delete": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Remove a domain from an LXC server",
+        "description": "Deletes the specified domain and its reverse proxy configuration from the LXC server.",
+        "operationId": "removeLxcDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "domainId",
+            "in": "path",
+            "description": "Domain ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Domain removed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server or domain not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/domains/{domainId}/ssl": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Generate SSL certificate for a domain",
+        "description": "Initiates Let's Encrypt SSL certificate generation for the specified domain on the LXC server.",
+        "operationId": "generateLxcDomainSSL",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "domainId",
+            "in": "path",
+            "description": "Domain ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SSL generation started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server or domain not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SSL generation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/networking/live": {
+      "get": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Get live networking data for a specific server",
+        "description": "Returns live port forwards and domains from iptables/nginx for this server only (scoped by internal IP).",
+        "operationId": "getLxcServerLiveNetworking",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Live networking data retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "live_port_forwards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "live_domains": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/networking/claim-port-forward": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Claim an unauthorized port forward",
+        "description": "Allows user to claim an unauthorized port forward that belongs to their server (based on internal IP).",
+        "operationId": "claimLxcPortForward",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "external_port",
+                  "internal_port",
+                  "protocol"
+                ],
+                "properties": {
+                  "external_port": {
+                    "type": "integer",
+                    "example": 20010
+                  },
+                  "internal_port": {
+                    "type": "integer",
+                    "example": 22
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "example": "tcp"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Port forward claimed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "forward": {
+                      "type": "object"
+                    },
+                    "server": {
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/networking/sync-ssh-port": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Sync this server's SSH port iptables rule",
+        "description": "Checks whether a live iptables rule already forwards this server's ssh_port to its container. Skips if found, assigns one if missing.",
+        "operationId": "syncLxcServerSshPort",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sync result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "skipped",
+                        "assigned"
+                      ]
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Server networking incomplete or sync failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/servers/{id}/networking/claim-domain": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Claim an unauthorized domain",
+        "description": "Allows user to claim an unauthorized domain that belongs to their server (based on internal IP).",
+        "operationId": "claimLxcDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "domain",
+                  "internal_port"
+                ],
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "example": "app.example.com"
+                  },
+                  "internal_port": {
+                    "type": "integer",
+                    "example": 3000
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Domain claimed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "object"
+                    },
+                    "server": {
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/lxc/order": {
+      "post": {
+        "tags": [
+          "LXC Servers"
+        ],
+        "summary": "Order a new LXC server",
+        "description": "Places a new LXC server order, creating an invoice and processing balance payment if selected.",
+        "operationId": "orderLxcServer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "product_id"
+                ],
+                "properties": {
+                  "product_id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "coupon_code": {
+                    "type": "string",
+                    "example": "PROMO20",
+                    "nullable": true
+                  },
+                  "months": {
+                    "type": "integer",
+                    "maximum": 24,
+                    "minimum": 1,
+                    "example": 1
+                  },
+                  "node": {
+                    "type": "string",
+                    "example": "node1",
+                    "nullable": true
+                  },
+                  "ostemplate": {
+                    "type": "string",
+                    "example": "local:vztmpl/ubuntu-22.04-standard_22.04-1_amd64.tar.zst",
+                    "nullable": true
+                  },
+                  "root_password": {
+                    "type": "string",
+                    "maximum": 64,
+                    "minimum": 6,
+                    "example": "securepassword",
+                    "nullable": true
+                  },
+                  "payment_method": {
+                    "type": "string",
+                    "enum": [
+                      "balance",
+                      "qris"
+                    ],
+                    "example": "balance"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order processed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "invoice": {
+                      "type": "object"
+                    },
+                    "payment_url": {
+                      "type": "string"
+                    },
+                    "paid_by_discount": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or product is not LXC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/coupons/validate": {
+      "post": {
+        "tags": [
+          "Coupons"
+        ],
+        "summary": "Validate a coupon",
+        "description": "Validates a coupon code against a product and returns pricing preview with discount applied.",
+        "operationId": "validateCoupon",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "product_id"
+                ],
+                "properties": {
+                  "coupon_code": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "SAVE20",
+                    "nullable": true
+                  },
+                  "product_id": {
+                    "type": "integer",
+                    "example": 1
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "renewal"
+                    ],
+                    "example": "new",
+                    "nullable": true
+                  },
+                  "months": {
+                    "type": "integer",
+                    "maximum": 24,
+                    "minimum": 1,
+                    "example": 1,
+                    "nullable": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Coupon validation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Coupon applied successfully."
+                    },
+                    "coupon": {
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "percent",
+                            "fixed"
+                          ]
+                        },
+                        "scope": {
+                          "type": "string"
+                        },
+                        "discount_duration": {
+                          "type": "string"
+                        },
+                        "discount_duration_months": {
+                          "type": "integer"
+                        },
+                        "value": {
+                          "type": "number",
+                          "format": "float"
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "type": "object",
+                      "nullable": true
+                    },
+                    "original_amount": {
+                      "type": "number",
+                      "format": "float"
+                    },
+                    "discount_amount": {
+                      "type": "number",
+                      "format": "float"
+                    },
+                    "final_amount": {
+                      "type": "number",
+                      "format": "float"
+                    },
+                    "discount_months": {
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/blog": {
+      "get": {
+        "tags": [
+          "Blog"
+        ],
+        "summary": "List published blog posts",
+        "description": "Returns a paginated list of published blog posts.",
+        "operationId": "listBlogPosts",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PostSchema"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blog/{slug}": {
+      "get": {
+        "tags": [
+          "Blog"
+        ],
+        "summary": "Show a blog post",
+        "description": "Returns a single published blog post by slug.",
+        "operationId": "showBlogPost",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Post slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "post": {
+                      "$ref": "#/components/schemas/PostSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "summary": "List products",
+        "description": "Returns all active products. Admins see all products including inactive ones.",
+        "operationId": "listProducts",
+        "responses": {
+          "200": {
+            "description": "List of products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "products": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProductSchema"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/products/{product}": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "summary": "Show product details",
+        "description": "Returns a single product by ID.",
+        "operationId": "showProduct",
+        "parameters": [
+          {
+            "name": "product",
+            "in": "path",
+            "description": "Product ID",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "product": {
+                      "$ref": "#/components/schemas/ProductSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets": {
+      "get": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "List user tickets",
+        "description": "Returns all tickets belonging to the authenticated user, including unread count.",
+        "operationId": "listTickets",
+        "responses": {
+          "200": {
+            "description": "List of tickets with unread count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "tickets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TicketSchema"
+                      }
+                    },
+                    "unread_count": {
+                      "type": "integer",
+                      "example": 2
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "Create a new ticket",
+        "description": "Creates a new support ticket with an initial message. Optionally attach a file and link a context (invoice, lxc, kvm, appserver).",
+        "operationId": "createTicket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "subject",
+                  "message",
+                  "category",
+                  "priority"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "Cannot access my server"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 10,
+                    "example": "I have been unable to access my server since this morning."
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "billing",
+                      "technical",
+                      "account",
+                      "sales",
+                      "other"
+                    ]
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "urgent"
+                    ]
+                  },
+                  "attachment": {
+                    "description": "File attachment (max 10MB)",
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "context_type": {
+                    "type": "string",
+                    "enum": [
+                      "invoice",
+                      "lxc",
+                      "kvm",
+                      "appserver"
+                    ],
+                    "nullable": true
+                  },
+                  "context_id": {
+                    "description": "Required when context_type is provided",
+                    "type": "integer",
+                    "nullable": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Ticket created successfully"
+                    },
+                    "ticket": {
+                      "$ref": "#/components/schemas/TicketSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/notifications": {
+      "get": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "Get ticket notifications",
+        "description": "Returns all user tickets with unread notification count.",
+        "operationId": "ticketNotifications",
+        "responses": {
+          "200": {
+            "description": "Tickets with unread count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "tickets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TicketSchema"
+                      }
+                    },
+                    "unread_count": {
+                      "type": "integer",
+                      "example": 3
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/{externalId}": {
+      "get": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "Show ticket details",
+        "description": "Returns a single ticket with all replies. User must own the ticket or be an admin.",
+        "operationId": "showTicket",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "description": "Ticket external ID (e.g. TCK-20260101-ABCDE)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ticket": {
+                      "$ref": "#/components/schemas/TicketSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/{externalId}/replies": {
+      "post": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "Reply to a ticket",
+        "description": "Adds a reply to a ticket. User must own the ticket or be an admin.",
+        "operationId": "replyToTicket",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "description": "Ticket external ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 3,
+                    "example": "Thank you for looking into this."
+                  },
+                  "attachment": {
+                    "description": "File attachment (max 10MB)",
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reply sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Reply sent successfully"
+                    },
+                    "ticket": {
+                      "$ref": "#/components/schemas/TicketSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/{externalId}/close": {
+      "post": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "Close a ticket",
+        "description": "Closes the specified ticket. User must own the ticket or be an admin.",
+        "operationId": "closeTicket",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "description": "Ticket external ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket closed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Ticket closed successfully"
+                    },
+                    "ticket": {
+                      "$ref": "#/components/schemas/TicketSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/{externalId}/reopen": {
+      "post": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "Reopen a closed ticket",
+        "description": "Reopens a previously closed ticket. User must own the ticket or be an admin.",
+        "operationId": "reopenTicket",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "description": "Ticket external ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket reopened successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Ticket reopened successfully"
+                    },
+                    "ticket": {
+                      "$ref": "#/components/schemas/TicketSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/tickets/{externalId}/read": {
+      "post": {
+        "tags": [
+          "Tickets"
+        ],
+        "summary": "Mark ticket as read",
+        "description": "Marks the ticket as read for the authenticated user's role.",
+        "operationId": "markTicketRead",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "description": "Ticket external ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket marked as read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/apps-legacy/servers": {
+      "get": {
+        "tags": [
+          "App Server Legacy"
+        ],
+        "summary": "List user's legacy servers",
+        "description": "Returns legacy Pterodactyl servers belonging to the authenticated user. New App Server (LXC) records are managed under /api/apps. Admins see all servers via the Admin API.",
+        "operationId": "appServerLegacyIndex",
+        "responses": {
+          "200": {
+            "description": "List of servers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "servers": {
+                      "type": "array",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "example": 1
+                          },
+                          "local_id": {
+                            "type": "integer",
+                            "example": 5,
+                            "nullable": true
+                          },
+                          "uuid": {
+                            "type": "string",
+                            "example": "abc-def-123"
+                          },
+                          "identifier": {
+                            "type": "string",
+                            "example": "abc123de"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "My Server"
+                          },
+                          "node_name": {
+                            "type": "string",
+                            "example": "Node #1"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "suspended"
+                            ],
+                            "example": "active"
+                          },
+                          "memory_limit": {
+                            "type": "integer",
+                            "example": 1024
+                          },
+                          "cpu_limit": {
+                            "type": "integer",
+                            "example": 100
+                          },
+                          "disk_limit": {
+                            "type": "integer",
+                            "example": 10240
+                          },
+                          "due_date": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-06-01",
+                            "nullable": true
+                          }
+                        },
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unable to fetch servers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/apps-legacy/servers/{identifier}/resources": {
+      "get": {
+        "tags": [
+          "App Server Legacy"
+        ],
+        "summary": "Get legacy server resource usage",
+        "description": "Returns real-time resource usage (CPU, memory, disk, network) for a specific legacy server.",
+        "operationId": "appServerLegacyResources",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description": "Server identifier (short UUID)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "resources": {
+                      "properties": {
+                        "current_state": {
+                          "type": "string",
+                          "example": "running"
+                        },
+                        "resources": {
+                          "properties": {
+                            "memory_bytes": {
+                              "type": "integer"
+                            },
+                            "cpu_absolute": {
+                              "type": "number"
+                            },
+                            "disk_bytes": {
+                              "type": "integer"
+                            },
+                            "network_rx_bytes": {
+                              "type": "integer"
+                            },
+                            "network_tx_bytes": {
+                              "type": "integer"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unable to fetch resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/apps-legacy/servers/{identifier}/websocket": {
+      "get": {
+        "tags": [
+          "App Server Legacy"
+        ],
+        "summary": "Get legacy server websocket credentials",
+        "description": "Returns websocket token and URL for connecting to a legacy server's console.",
+        "operationId": "appServerLegacyWebsocket",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description": "Server identifier (short UUID)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Websocket credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "properties": {
+                        "token": {
+                          "type": "string"
+                        },
+                        "socket": {
+                          "type": "string",
+                          "example": "wss://node.example.com:8080/api/servers/abc123/ws"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unable to fetch websocket credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/apps-legacy/servers/{identifier}/power": {
+      "post": {
+        "tags": [
+          "App Server Legacy"
+        ],
+        "summary": "Send power action to legacy server",
+        "description": "Sends a power action (start, stop, restart, kill) to a specific legacy server.",
+        "operationId": "appServerLegacyPower",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description": "Server identifier (short UUID)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "stop",
+                      "restart",
+                      "kill"
+                    ],
+                    "example": "restart"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Power action sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessMessage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to send power action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/apps-legacy/bind": {
+      "post": {
+        "tags": [
+          "App Server Legacy"
+        ],
+        "summary": "Bind legacy App Server account",
+        "description": "Binds the authenticated user's account to their legacy App Server (Pterodactyl) record by matching email. Also syncs the panel password.",
+        "operationId": "appServerLegacyBindAccount",
+        "responses": {
+          "200": {
+            "description": "Account bound successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Account bound successfully!"
+                    },
+                    "ptero_user": {
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "panel_password": {
+                      "type": "string",
+                      "example": "aB3xK9mZpQ2r"
+                    },
+                    "user": {
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account already bound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No legacy account found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "suggestion": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to sync password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/apps-legacy/password/reset": {
+      "post": {
+        "tags": [
+          "App Server Legacy"
+        ],
+        "summary": "Reset legacy panel password",
+        "description": "Generates a new random password for the user's bound legacy App Server (Pterodactyl) record.",
+        "operationId": "appServerLegacyResetPanelPassword",
+        "responses": {
+          "200": {
+            "description": "Password reset successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Panel password reset successfully."
+                    },
+                    "panel_password": {
+                      "type": "string",
+                      "example": "xK9mZpQ2rB3a"
+                    },
+                    "ptero_user": {
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "username": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "user": {
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Account not bound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Legacy account not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to reset password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/apps-legacy/servers/{id}/renew": {
+      "post": {
+        "tags": [
+          "App Server Legacy"
+        ],
+        "summary": "Renew a legacy server",
+        "description": "Creates a renewal invoice for the specified legacy App Server (Pterodactyl) record with QRIS payment.",
+        "operationId": "appServerLegacyRenew",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Server ID, UUID, or identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "months": {
+                    "description": "Number of months to renew",
+                    "type": "integer",
+                    "maximum": 24,
+                    "minimum": 1,
+                    "example": 1
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Renewal invoice created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Renewal invoice created"
+                    },
+                    "invoice": {
+                      "$ref": "#/components/schemas/InvoiceSchema"
+                    },
+                    "qr_content": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "payment_url": {
+                      "type": "string",
+                      "example": "https://example.com/pay/INV-20260520-ABC123"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server or product not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Billing duration not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to generate QRIS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/auth/google": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Redirect to Google OAuth consent screen",
+        "description": "Initiates the Google OAuth2 flow. The user is redirected to Google's consent page.",
+        "operationId": "redirectToGoogle",
+        "responses": {
+          "302": {
+            "description": "Redirect to Google OAuth consent screen"
+          }
+        }
+      }
+    },
+    "/profile/google/bind": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "summary": "Bind a Google account to the authenticated user",
+        "description": "Generates a Google OAuth redirect URL with a bind state. The user is redirected to Google to authorize, then the callback binds the Google account to the current user.",
+        "operationId": "bindGoogle",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "redirect_to": {
+                    "description": "URL path to redirect to after binding",
+                    "type": "string",
+                    "example": "/client/profile"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Google OAuth redirect URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "redirect_url": {
+                      "description": "URL to redirect user to for Google OAuth",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Handle Google OAuth callback",
+        "description": "Processes the Google OAuth callback. For login flow, creates/updates user and redirects to frontend with exchange code. For bind flow, binds Google account to existing user.",
+        "operationId": "handleGoogleCallback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Google OAuth authorization code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "OAuth state parameter (used for bind flow)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to frontend with exchange code or error"
+          }
+        }
+      }
+    },
+    "/auth/exchange-token": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Exchange a one-time code for an access token",
+        "description": "After the Google OAuth callback redirects to the frontend with a code, the frontend uses this endpoint to exchange the one-time code for a Bearer token. Codes expire after 5 minutes.",
+        "operationId": "exchangeToken",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "description": "One-time exchange code from OAuth callback",
+                    "type": "string",
+                    "maxLength": 64,
+                    "minLength": 64
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token issued successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "access_token": {
+                      "description": "Bearer access token",
+                      "type": "string"
+                    },
+                    "token_type": {
+                      "type": "string",
+                      "example": "Bearer"
+                    },
+                    "user": {
+                      "$ref": "#/components/schemas/UserSchema"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/upload": {
+      "post": {
+        "tags": [
+          "Upload"
+        ],
+        "summary": "Upload an image file",
+        "description": "Upload an image (JPEG, PNG, JPG, GIF, SVG, WebP). Max file size: 2MB. Returns the storage path of the uploaded file.",
+        "operationId": "uploadImage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "image"
+                ],
+                "properties": {
+                  "image": {
+                    "description": "Image file (jpeg, png, jpg, gif, svg, webp, max 2MB)",
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Image uploaded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "url": {
+                      "description": "Relative URL to the uploaded image",
+                      "type": "string",
+                      "example": "storage/uploads/abc123.png"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Image uploaded successfully"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No file uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error (invalid file type or size)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Invoice": {
+        "description": "Invoice / billing record",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "external_id": {
+            "type": "string",
+            "example": "INV-20260520-ABC12"
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "product_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "coupon_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "coupon_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "server_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "server_type": {
+            "type": "string",
+            "enum": [
+              "lxc",
+              "kvm",
+              "appserver"
+            ],
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "new",
+              "renewal",
+              "topup",
+              "addon"
+            ],
+            "example": "new"
+          },
+          "amount": {
+            "type": "number",
+            "format": "float",
+            "example": 50000
+          },
+          "original_amount": {
+            "type": "number",
+            "format": "float",
+            "example": 60000,
+            "nullable": true
+          },
+          "discount_amount": {
+            "type": "number",
+            "format": "float",
+            "example": 10000,
+            "nullable": true
+          },
+          "months": {
+            "type": "integer",
+            "example": 1,
+            "nullable": true
+          },
+          "line_items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "cancelled",
+              "expired",
+              "refunded"
+            ],
+            "example": "pending"
+          },
+          "payment_link": {
+            "type": "string",
+            "nullable": true
+          },
+          "qr_content": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "midtrans_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "paid_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "node": {
+            "type": "string",
+            "nullable": true
+          },
+          "ostemplate": {
+            "type": "string",
+            "nullable": true
+          },
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "os_image": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSchema"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductSchema"
+          }
+        },
+        "type": "object"
+      },
+      "InvoiceSchema": {
+        "description": "Invoice / billing record (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "external_id": {
+            "type": "string",
+            "example": "INV-20260520-ABC12"
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "product_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "coupon_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "coupon_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "server_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "server_type": {
+            "type": "string",
+            "enum": [
+              "lxc",
+              "kvm",
+              "appserver"
+            ],
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "new",
+              "renewal",
+              "topup",
+              "addon"
+            ],
+            "example": "new"
+          },
+          "amount": {
+            "type": "number",
+            "format": "float",
+            "example": 50000
+          },
+          "original_amount": {
+            "type": "number",
+            "format": "float",
+            "example": 60000,
+            "nullable": true
+          },
+          "discount_amount": {
+            "type": "number",
+            "format": "float",
+            "example": 10000,
+            "nullable": true
+          },
+          "months": {
+            "type": "integer",
+            "example": 1,
+            "nullable": true
+          },
+          "line_items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "cancelled",
+              "expired",
+              "refunded"
+            ],
+            "example": "pending"
+          },
+          "payment_link": {
+            "type": "string",
+            "nullable": true
+          },
+          "qr_content": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "midtrans_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "paid_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "node": {
+            "type": "string",
+            "nullable": true
+          },
+          "ostemplate": {
+            "type": "string",
+            "nullable": true
+          },
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "os_image": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSchema"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductSchema"
+          }
+        },
+        "type": "object"
+      },
+      "Product": {
+        "description": "Product / hosting plan",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "LXC Basic"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "appserver",
+              "lxc",
+              "lxc_nat",
+              "kvm",
+              "lxc_addon"
+            ],
+            "example": "lxc"
+          },
+          "price": {
+            "type": "number",
+            "format": "float",
+            "example": 25000
+          },
+          "cpu": {
+            "type": "integer",
+            "example": 1
+          },
+          "memory": {
+            "description": "Memory in MB",
+            "type": "integer",
+            "example": 512
+          },
+          "disk": {
+            "description": "Disk in GB",
+            "type": "integer",
+            "example": 5
+          },
+          "stock": {
+            "type": "integer",
+            "example": 50,
+            "nullable": true
+          },
+          "portspeed": {
+            "type": "string",
+            "example": "1Gbps",
+            "nullable": true
+          },
+          "bandwidth": {
+            "type": "string",
+            "example": "Unlimited",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "billing_durations": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1,
+              3,
+              6,
+              12
+            ],
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "ProductSchema": {
+        "description": "Product / hosting plan (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "LXC Basic"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "appserver",
+              "lxc",
+              "lxc_nat",
+              "kvm",
+              "lxc_addon"
+            ],
+            "example": "lxc"
+          },
+          "price": {
+            "type": "number",
+            "format": "float",
+            "example": 25000
+          },
+          "cpu": {
+            "type": "integer",
+            "example": 1
+          },
+          "memory": {
+            "description": "Memory in MB",
+            "type": "integer",
+            "example": 512
+          },
+          "disk": {
+            "description": "Disk in GB",
+            "type": "integer",
+            "example": 5
+          },
+          "stock": {
+            "type": "integer",
+            "example": 50,
+            "nullable": true
+          },
+          "portspeed": {
+            "type": "string",
+            "example": "1Gbps",
+            "nullable": true
+          },
+          "bandwidth": {
+            "type": "string",
+            "example": "Unlimited",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "billing_durations": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "example": [
+              1,
+              3,
+              6,
+              12
+            ],
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "PaginationMeta": {
+        "description": "Pagination metadata",
+        "properties": {
+          "current_page": {
+            "type": "integer",
+            "example": 1
+          },
+          "last_page": {
+            "type": "integer",
+            "example": 5
+          },
+          "per_page": {
+            "type": "integer",
+            "example": 15
+          },
+          "total": {
+            "type": "integer",
+            "example": 72
+          },
+          "from": {
+            "type": "integer",
+            "example": 1
+          },
+          "to": {
+            "type": "integer",
+            "example": 15
+          }
+        },
+        "type": "object"
+      },
+      "PaginationLinks": {
+        "description": "Pagination links",
+        "properties": {
+          "first": {
+            "type": "string",
+            "nullable": true
+          },
+          "last": {
+            "type": "string",
+            "nullable": true
+          },
+          "prev": {
+            "type": "string",
+            "nullable": true
+          },
+          "next": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "description": "Standard error response",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "The given data was invalid."
+          }
+        },
+        "type": "object"
+      },
+      "ValidationErrorResponse": {
+        "description": "Validation error response with field-level errors",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "The given data was invalid."
+          },
+          "errors": {
+            "description": "Field-level validation errors",
+            "type": "object",
+            "example": {
+              "email": [
+                "The email field is required."
+              ],
+              "password": [
+                "The password must be at least 8 characters."
+              ]
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "type": "object"
+      },
+      "SuccessMessage": {
+        "description": "Simple success response",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Operation completed successfully"
+          }
+        },
+        "type": "object"
+      },
+      "AuthTokenResponse": {
+        "description": "Authentication token response",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "example": "1|abc123xyz456..."
+          },
+          "token_type": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "type": "object"
+      },
+      "ApiToken": {
+        "description": "API personal access token",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "My CLI Token"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "Ticket": {
+        "description": "Support ticket",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "external_id": {
+            "type": "string",
+            "example": "TKT-20260520-XYZ"
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "ticketable_type": {
+            "type": "string",
+            "example": "App\\\\Models\\\\LxcServer",
+            "nullable": true
+          },
+          "ticketable_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "context_label": {
+            "type": "string",
+            "example": "LXC #201 (my-server)",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "example": "technical"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent"
+            ],
+            "example": "medium"
+          },
+          "subject": {
+            "type": "string",
+            "example": "Cannot SSH to server"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "answered",
+              "customer_reply",
+              "closed"
+            ],
+            "example": "open"
+          },
+          "last_reply_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_activity_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_activity_role": {
+            "type": "string",
+            "nullable": true
+          },
+          "closed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSchema"
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketReplySchema"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "TicketSchema": {
+        "description": "Support ticket (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "external_id": {
+            "type": "string",
+            "example": "TKT-20260520-XYZ"
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "ticketable_type": {
+            "type": "string",
+            "example": "App\\\\Models\\\\LxcServer",
+            "nullable": true
+          },
+          "ticketable_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "context_label": {
+            "type": "string",
+            "example": "LXC #201 (my-server)",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "example": "technical"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent"
+            ],
+            "example": "medium"
+          },
+          "subject": {
+            "type": "string",
+            "example": "Cannot SSH to server"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "answered",
+              "customer_reply",
+              "closed"
+            ],
+            "example": "open"
+          },
+          "last_reply_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_activity_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_activity_role": {
+            "type": "string",
+            "nullable": true
+          },
+          "closed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSchema"
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketReplySchema"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "TicketReply": {
+        "description": "Ticket reply message",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "ticket_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "message": {
+            "type": "string",
+            "example": "I cannot connect via SSH..."
+          },
+          "attachment_path": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachment_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachment_mime": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachment_size": {
+            "type": "integer",
+            "nullable": true
+          },
+          "attachment_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSchema"
+          }
+        },
+        "type": "object"
+      },
+      "TicketReplySchema": {
+        "description": "Ticket reply message (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "ticket_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "message": {
+            "type": "string",
+            "example": "I cannot connect via SSH..."
+          },
+          "attachment_path": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachment_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachment_mime": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachment_size": {
+            "type": "integer",
+            "nullable": true
+          },
+          "attachment_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSchema"
+          }
+        },
+        "type": "object"
+      },
+      "Post": {
+        "description": "Blog post",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Getting Started with LXC"
+          },
+          "slug": {
+            "type": "string",
+            "example": "getting-started-with-lxc"
+          },
+          "excerpt": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "featured_image": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_published": {
+            "type": "boolean",
+            "example": true
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserSchema"
+          }
+        },
+        "type": "object"
+      },
+      "PostSchema": {
+        "description": "Blog post (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Getting Started with LXC"
+          },
+          "slug": {
+            "type": "string",
+            "example": "getting-started-with-lxc"
+          },
+          "excerpt": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "featured_image": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_published": {
+            "type": "boolean",
+            "example": true
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserSchema"
+          }
+        },
+        "type": "object"
+      },
+      "Coupon": {
+        "description": "Discount coupon",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "code": {
+            "type": "string",
+            "example": "DISKON50"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "percent",
+              "fixed"
+            ],
+            "example": "percent"
+          },
+          "scope": {
+            "type": "string",
+            "example": "all",
+            "nullable": true
+          },
+          "discount_duration": {
+            "type": "string",
+            "nullable": true
+          },
+          "discount_duration_months": {
+            "type": "integer",
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "format": "float",
+            "example": 50
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "CouponSchema": {
+        "description": "Discount coupon (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "code": {
+            "type": "string",
+            "example": "DISKON50"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "percent",
+              "fixed"
+            ],
+            "example": "percent"
+          },
+          "scope": {
+            "type": "string",
+            "example": "all",
+            "nullable": true
+          },
+          "discount_duration": {
+            "type": "string",
+            "nullable": true
+          },
+          "discount_duration_months": {
+            "type": "integer",
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "format": "float",
+            "example": 50
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "example": true
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "BalanceTransaction": {
+        "description": "User balance transaction record",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "actor_id": {
+            "description": "Admin who made the adjustment",
+            "type": "integer",
+            "nullable": true
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "debit"
+            ],
+            "example": "credit"
+          },
+          "amount": {
+            "type": "number",
+            "format": "float",
+            "example": 50000
+          },
+          "balance_before": {
+            "type": "number",
+            "format": "float",
+            "example": 100000
+          },
+          "balance_after": {
+            "type": "number",
+            "format": "float",
+            "example": 150000
+          },
+          "reason": {
+            "type": "string",
+            "example": "Top up via QRIS",
+            "nullable": true
+          },
+          "source_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "BalanceTransactionSchema": {
+        "description": "User balance transaction record (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "actor_id": {
+            "description": "Admin who made the adjustment",
+            "type": "integer",
+            "nullable": true
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "debit"
+            ],
+            "example": "credit"
+          },
+          "amount": {
+            "type": "number",
+            "format": "float",
+            "example": 50000
+          },
+          "balance_before": {
+            "type": "number",
+            "format": "float",
+            "example": 100000
+          },
+          "balance_after": {
+            "type": "number",
+            "format": "float",
+            "example": 150000
+          },
+          "reason": {
+            "type": "string",
+            "example": "Top up via QRIS",
+            "nullable": true
+          },
+          "source_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "LxcPortForward": {
+        "description": "LXC port forwarding rule",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "lxc_server_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "external_port": {
+            "type": "integer",
+            "example": 8080
+          },
+          "internal_port": {
+            "type": "integer",
+            "example": 80
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "udp",
+              "both"
+            ],
+            "example": "tcp"
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "LxcPortForwardSchema": {
+        "description": "LXC port forwarding rule (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "lxc_server_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "external_port": {
+            "type": "integer",
+            "example": 8080
+          },
+          "internal_port": {
+            "type": "integer",
+            "example": 80
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "udp",
+              "both"
+            ],
+            "example": "tcp"
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "LxcDomain": {
+        "description": "LXC domain forwarding configuration",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "lxc_server_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "domain": {
+            "type": "string",
+            "example": "myapp.example.com"
+          },
+          "internal_port": {
+            "type": "integer",
+            "example": 3000
+          },
+          "ssl_enabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "LxcDomainSchema": {
+        "description": "LXC domain forwarding configuration (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "lxc_server_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "domain": {
+            "type": "string",
+            "example": "myapp.example.com"
+          },
+          "internal_port": {
+            "type": "integer",
+            "example": 3000
+          },
+          "ssl_enabled": {
+            "type": "boolean",
+            "example": false
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "SiteSetting": {
+        "description": "Site setting key-value pair",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "site_name"
+          },
+          "value": {
+            "type": "string",
+            "example": "Ireng Cloud"
+          }
+        },
+        "type": "object"
+      },
+      "SiteSettingSchema": {
+        "description": "Site setting key-value pair (alias)",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "site_name"
+          },
+          "value": {
+            "type": "string",
+            "example": "Ireng Cloud"
+          }
+        },
+        "type": "object"
+      },
+      "CouponRedemption": {
+        "description": "Coupon redemption record",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "coupon_id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "invoice_id": {
+            "type": "integer"
+          },
+          "original_amount": {
+            "type": "number",
+            "format": "float"
+          },
+          "discount_amount": {
+            "type": "number",
+            "format": "float"
+          },
+          "final_amount": {
+            "type": "number",
+            "format": "float"
+          },
+          "redeemed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "LxcServer": {
+        "description": "LXC Container server",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "vmid": {
+            "type": "integer",
+            "example": 201
+          },
+          "node": {
+            "type": "string",
+            "example": "antidonasi-node4"
+          },
+          "hostname": {
+            "type": "string",
+            "example": "my-server"
+          },
+          "ip_address": {
+            "type": "string",
+            "example": "64.235.61.201"
+          },
+          "internal_ip": {
+            "type": "string",
+            "example": "10.10.10.201",
+            "nullable": true
+          },
+          "ssh_port": {
+            "type": "integer",
+            "example": 22201
+          },
+          "cpu_limit": {
+            "type": "integer",
+            "example": 2
+          },
+          "memory_limit": {
+            "description": "Memory in MB",
+            "type": "integer",
+            "example": 1024
+          },
+          "disk_limit": {
+            "description": "Disk in GB",
+            "type": "integer",
+            "example": 10
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "stopped",
+              "suspended",
+              "provisioning",
+              "error"
+            ],
+            "example": "running"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-06-20",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "port_forwards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LxcPortForward"
+            }
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LxcDomain"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "LxcServerSchema": {
+        "description": "LXC Container server (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "vmid": {
+            "type": "integer",
+            "example": 201
+          },
+          "node": {
+            "type": "string",
+            "example": "antidonasi-node4"
+          },
+          "hostname": {
+            "type": "string",
+            "example": "my-server"
+          },
+          "ip_address": {
+            "type": "string",
+            "example": "64.235.61.201"
+          },
+          "internal_ip": {
+            "type": "string",
+            "example": "10.10.10.201",
+            "nullable": true
+          },
+          "ssh_port": {
+            "type": "integer",
+            "example": 22201
+          },
+          "cpu_limit": {
+            "type": "integer",
+            "example": 2
+          },
+          "memory_limit": {
+            "description": "Memory in MB",
+            "type": "integer",
+            "example": 1024
+          },
+          "disk_limit": {
+            "description": "Disk in GB",
+            "type": "integer",
+            "example": 10
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "stopped",
+              "suspended",
+              "provisioning",
+              "error"
+            ],
+            "example": "running"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-06-20",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "port_forwards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LxcPortForward"
+            }
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LxcDomain"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "KvmServer": {
+        "description": "KVM Virtual Machine server",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "invoice_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "ipv4": {
+            "type": "string",
+            "example": "103.45.67.89"
+          },
+          "hostname": {
+            "type": "string",
+            "example": "kvm-server-01"
+          },
+          "plan": {
+            "type": "string",
+            "example": "KVM-2G"
+          },
+          "ram": {
+            "type": "string",
+            "example": "2048 MB"
+          },
+          "os": {
+            "type": "string",
+            "example": "Ubuntu 22.04"
+          },
+          "cpu_core": {
+            "type": "integer",
+            "example": 2
+          },
+          "cpu_model": {
+            "type": "string",
+            "example": "EPYC",
+            "nullable": true
+          },
+          "disk": {
+            "type": "string",
+            "example": "40 GB NVMe"
+          },
+          "bandwidth": {
+            "type": "string",
+            "example": "Unlimited"
+          },
+          "ipv6": {
+            "type": "string",
+            "nullable": true
+          },
+          "region": {
+            "type": "string",
+            "example": "ID",
+            "nullable": true
+          },
+          "local_ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "pending",
+              "cancelled"
+            ],
+            "example": "active"
+          },
+          "next_payment": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "creation_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "KvmServerSchema": {
+        "description": "KVM Virtual Machine server (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "invoice_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "ipv4": {
+            "type": "string",
+            "example": "103.45.67.89"
+          },
+          "hostname": {
+            "type": "string",
+            "example": "kvm-server-01"
+          },
+          "plan": {
+            "type": "string",
+            "example": "KVM-2G"
+          },
+          "ram": {
+            "type": "string",
+            "example": "2048 MB"
+          },
+          "os": {
+            "type": "string",
+            "example": "Ubuntu 22.04"
+          },
+          "cpu_core": {
+            "type": "integer",
+            "example": 2
+          },
+          "cpu_model": {
+            "type": "string",
+            "example": "EPYC",
+            "nullable": true
+          },
+          "disk": {
+            "type": "string",
+            "example": "40 GB NVMe"
+          },
+          "bandwidth": {
+            "type": "string",
+            "example": "Unlimited"
+          },
+          "ipv6": {
+            "type": "string",
+            "nullable": true
+          },
+          "region": {
+            "type": "string",
+            "example": "ID",
+            "nullable": true
+          },
+          "local_ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "pending",
+              "cancelled"
+            ],
+            "example": "active"
+          },
+          "next_payment": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "creation_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "AppServerLegacy": {
+        "description": "Legacy App Server (formerly Pterodactyl game server) record",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "uuid": {
+            "type": "string",
+            "example": "d3aac109-e5a0-44de-a90c-fabc7d2ec2e8"
+          },
+          "identifier": {
+            "type": "string",
+            "example": "a1b2c3d4"
+          },
+          "name": {
+            "type": "string",
+            "example": "My App Server"
+          },
+          "node_name": {
+            "type": "string",
+            "example": "Node-1"
+          },
+          "ip_address": {
+            "type": "string",
+            "example": "64.235.61.100"
+          },
+          "port": {
+            "type": "integer",
+            "example": 25565
+          },
+          "cpu_limit": {
+            "type": "integer",
+            "example": 200
+          },
+          "memory_limit": {
+            "type": "integer",
+            "example": 2048
+          },
+          "disk_limit": {
+            "type": "integer",
+            "example": 10240
+          },
+          "status": {
+            "type": "string",
+            "example": "running",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "AppServerLegacySchema": {
+        "description": "Legacy App Server record (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "user_id": {
+            "type": "integer",
+            "example": 1
+          },
+          "uuid": {
+            "type": "string",
+            "example": "d3aac109-e5a0-44de-a90c-fabc7d2ec2e8"
+          },
+          "identifier": {
+            "type": "string",
+            "example": "a1b2c3d4"
+          },
+          "name": {
+            "type": "string",
+            "example": "My App Server"
+          },
+          "node_name": {
+            "type": "string",
+            "example": "Node-1"
+          },
+          "ip_address": {
+            "type": "string",
+            "example": "64.235.61.100"
+          },
+          "port": {
+            "type": "integer",
+            "example": 25565
+          },
+          "cpu_limit": {
+            "type": "integer",
+            "example": 200
+          },
+          "memory_limit": {
+            "type": "integer",
+            "example": 2048
+          },
+          "disk_limit": {
+            "type": "integer",
+            "example": 10240
+          },
+          "status": {
+            "type": "string",
+            "example": "running",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "User": {
+        "description": "User account",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "John Doe"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "john@example.com"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "client",
+              "admin"
+            ],
+            "example": "client"
+          },
+          "whatsapp": {
+            "type": "string",
+            "example": "6281234567890",
+            "nullable": true
+          },
+          "avatar": {
+            "type": "string",
+            "example": "https://lh3.googleusercontent.com/photo.jpg",
+            "nullable": true
+          },
+          "balance": {
+            "type": "number",
+            "format": "float",
+            "example": 150000
+          },
+          "ptero_email": {
+            "type": "string",
+            "example": "john@example.com",
+            "nullable": true
+          },
+          "ptero_id": {
+            "type": "integer",
+            "example": 5,
+            "nullable": true
+          },
+          "google_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      },
+      "UserSchema": {
+        "description": "User account (alias)",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "John Doe"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "john@example.com"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "client",
+              "admin"
+            ],
+            "example": "client"
+          },
+          "whatsapp": {
+            "type": "string",
+            "example": "6281234567890",
+            "nullable": true
+          },
+          "avatar": {
+            "type": "string",
+            "example": "https://lh3.googleusercontent.com/photo.jpg",
+            "nullable": true
+          },
+          "balance": {
+            "type": "number",
+            "format": "float",
+            "example": 150000
+          },
+          "ptero_email": {
+            "type": "string",
+            "example": "john@example.com",
+            "nullable": true
+          },
+          "ptero_id": {
+            "type": "integer",
+            "example": 5,
+            "nullable": true
+          },
+          "google_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Login via POST /login untuk mendapatkan token. Gunakan token di header: Authorization: Bearer {token}",
+        "bearerFormat": "Sanctum",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Login, register, logout, forgot/reset password"
+    },
+    {
+      "name": "Profile",
+      "description": "Manajemen profil user dan password"
+    },
+    {
+      "name": "LXC Servers",
+      "description": "Manajemen LXC container — power, renew, port forwarding, domain forwarding"
+    },
+    {
+      "name": "KVM Servers",
+      "description": "Manajemen KVM virtual machine"
+    },
+    {
+      "name": "Products",
+      "description": "Katalog produk"
+    },
+    {
+      "name": "Coupons",
+      "description": "Validasi kupon diskon"
+    },
+    {
+      "name": "Tickets",
+      "description": "Sistem support ticket"
+    },
+    {
+      "name": "Blog",
+      "description": "Blog posts publik"
+    },
+    {
+      "name": "Looking Glass",
+      "description": "Network diagnostics (ping/traceroute)"
+    },
+    {
+      "name": "Upload",
+      "description": "File upload"
+    },
+    {
+      "name": "Landing",
+      "description": "Landing page settings (public)"
+    },
+    {
+      "name": "API Tokens",
+      "description": "Manajemen API token untuk akses external"
+    },
+    {
+      "name": "App Server Legacy",
+      "description": "App Server Legacy"
+    }
+  ]
+}

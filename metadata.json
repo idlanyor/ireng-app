@@ -1,0 +1,6 @@
+{
+  "name": "Irengcloud Manager",
+  "description": "Admin Manager for Irengcloud.net. Manage LXC, KVM, tickets, coupons, backups, stats, and users.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
