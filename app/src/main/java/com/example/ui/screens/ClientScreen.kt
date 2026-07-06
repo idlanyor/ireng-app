@@ -32,39 +32,45 @@ import com.example.ui.theme.*
 import java.text.NumberFormat
 import java.util.Locale
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.viewmodel.IrengViewModel
+
 @Composable
 fun ClientScreen(
-    token: String,
-    profile: ClientProfile?,
-    lxcServers: List<ClientLxcServer>,
-    kvmServers: List<ClientKvmServer>,
-    products: List<ClientProduct>,
-    tickets: List<ClientTicket>,
-    ticketDetail: ClientTicketDetail?,
-    apiTokens: List<ClientApiToken>,
-    lxcNodes: List<ClientNode>,
-    newToken: String?,
-    isLoading: Boolean,
-    lookingGlassResult: String?,
-    onLogout: () -> Unit,
-    onRefresh: () -> Unit,
-    onLxcPower: (Int, String) -> Unit,
-    onLxcRenew: (Int) -> Unit,
-    onLxcRepairSsh: (Int) -> Unit,
-    onKvmRenew: (Int) -> Unit,
-    onFetchTicketDetail: (String) -> Unit,
-    onReplyTicket: (String, String) -> Unit,
-    onCloseTicket: (String) -> Unit,
-    onReopenTicket: (String) -> Unit,
-    onCreateTicket: (String, String, String, String) -> Unit,
-    onCreateApiToken: (String) -> Unit,
-    onDeleteApiToken: (Int) -> Unit,
-    onCreateLxcOrder: (Int, Int, String?, String?) -> Unit,
-    onClearNewToken: () -> Unit,
-    onRunLookingGlass: (String, String) -> Unit,
-    onClearLookingGlass: () -> Unit,
-    onFetchNodes: () -> Unit
+    viewModel: IrengViewModel,
+    onLogout: () -> Unit
 ) {
+    val session by viewModel.session.collectAsStateWithLifecycle()
+    val token = session?.token ?: ""
+    val profile by viewModel.clientProfile.collectAsStateWithLifecycle()
+    val lxcServers by viewModel.clientLxcServers.collectAsStateWithLifecycle()
+    val kvmServers by viewModel.clientKvmServers.collectAsStateWithLifecycle()
+    val products by viewModel.clientProducts.collectAsStateWithLifecycle()
+    val tickets by viewModel.clientTickets.collectAsStateWithLifecycle()
+    val ticketDetail by viewModel.clientTicketDetail.collectAsStateWithLifecycle()
+    val apiTokens by viewModel.clientApiTokens.collectAsStateWithLifecycle()
+    val lxcNodes by viewModel.clientLxcNodes.collectAsStateWithLifecycle()
+    val newToken by viewModel.clientNewToken.collectAsStateWithLifecycle()
+    val isLoading by viewModel.clientIsLoading.collectAsStateWithLifecycle()
+    val lookingGlassResult by viewModel.clientLookingGlassResult.collectAsStateWithLifecycle()
+
+    val onRefresh: () -> Unit = { viewModel.refreshClientDataFromSession() }
+    val onLxcPower: (Int, String) -> Unit = { id, act -> viewModel.clientLxcPowerAction(token, id, act) }
+    val onLxcRenew: (Int) -> Unit = { id -> viewModel.clientLxcRenew(token, id) }
+    val onLxcRepairSsh: (Int) -> Unit = { id -> viewModel.clientLxcRepairSsh(token, id) }
+    val onKvmRenew: (Int) -> Unit = { id -> viewModel.clientKvmRenew(token, id) }
+    val onFetchTicketDetail: (String) -> Unit = { extId -> viewModel.fetchClientTicketDetail(token, extId) }
+    val onReplyTicket: (String, String) -> Unit = { extId, msg -> viewModel.clientReplyToTicket(token, extId, msg) }
+    val onCloseTicket: (String) -> Unit = { extId -> viewModel.clientCloseTicket(token, extId) }
+    val onReopenTicket: (String) -> Unit = { extId -> viewModel.clientReopenTicket(token, extId) }
+    val onCreateTicket: (String, String, String, String) -> Unit = { subj, msg, cat, pri -> viewModel.clientCreateTicket(token, subj, msg, cat, pri) }
+    val onCreateApiToken: (String) -> Unit = { name -> viewModel.clientCreateApiToken(token, name) }
+    val onDeleteApiToken: (Int) -> Unit = { id -> viewModel.clientDeleteApiToken(token, id) }
+    val onCreateLxcOrder: (Int, Int, String?, String?) -> Unit = { prodId, months, coupon, node -> viewModel.clientOrderLxc(token, prodId, months, coupon, node) }
+    val onClearNewToken: () -> Unit = { viewModel.clientClearNewToken() }
+    val onRunLookingGlass: (String, String) -> Unit = { host, cmd -> viewModel.clientRunLookingGlass(token, host, cmd) }
+    val onClearLookingGlass: () -> Unit = { viewModel.clientClearLookingGlass() }
+    val onFetchNodes: () -> Unit = { viewModel.fetchClientLxcNodes(token) }
     var activeTab by remember { mutableStateOf(0) } // 0: Overview, 1: LXC, 2: KVM, 3: Tickets, 4: Products, 5: Tokens, 6: Tools
     var expandedLxcId by remember { mutableStateOf<Int?>(null) }
     var expandedKvmId by remember { mutableStateOf<Int?>(null) }
@@ -250,8 +256,6 @@ fun ClientScreen(
                 }
             }
         }
-    }
-}
 
 // ===================== OVERVIEW TAB =====================
 
@@ -461,7 +465,7 @@ fun ClientLxcTab(
         }
     } else {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 100.dp)) {
-            items(servers) { server ->
+            items(servers, key = { it.id }) { server ->
                 val isExpanded = expandedId == server.id
                 val isRunning = server.status == "running" || server.status == "active"
                 Card(
@@ -608,7 +612,7 @@ fun ClientKvmTab(
         }
     } else {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 100.dp)) {
-            items(servers) { server ->
+            items(servers, key = { it.id }) { server ->
                 val isExpanded = expandedId == server.id
                 val isActive = server.status == "active"
                 Card(
@@ -728,7 +732,7 @@ fun ClientTicketsTab(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
-                items(tickets) { ticket ->
+                items(tickets, key = { it.id }) { ticket ->
                     val isClosed = ticket.status == "closed"
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { onSelectTicket(ticket.externalId) },
@@ -817,7 +821,7 @@ fun ClientTicketsTab(
                             }
                         }
                     }
-                    items(ticketDetail.replies) { reply ->
+                    items(ticketDetail.replies, key = { it.id }) { reply ->
                         val isFromClient = reply.userId == ticketDetail.id
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -906,7 +910,7 @@ fun ClientProductsTab(
         }
     } else {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 100.dp)) {
-            items(products) { product ->
+            items(products, key = { it.id }) { product ->
                 val price = product.price?.toDoubleOrNull() ?: 0.0
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -1090,7 +1094,7 @@ fun ClientTokensTab(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
-                items(tokens) { token ->
+                items(tokens, key = { it.id }) { token ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = SlateSurface),
@@ -1289,7 +1293,7 @@ fun ClientToolsTab(
                         }
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
-                            items(nodes) { node ->
+                            items(nodes, key = { it.node }) { node ->
                                 val isOnline = node.status == "online"
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),

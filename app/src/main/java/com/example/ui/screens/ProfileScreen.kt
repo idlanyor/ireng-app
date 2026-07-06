@@ -29,15 +29,30 @@ import com.example.data.model.SessionConfig
 import com.example.ui.theme.*
 import java.text.NumberFormat
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.viewmodel.IrengViewModel
+import java.util.Locale
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+
 @Composable
 fun ProfileScreen(
-    session: SessionConfig?,
-    lxcCount: Int,
-    kvmCount: Int,
-    userCount: Int,
-    onLogout: () -> Unit,
-    currencyFormatter: NumberFormat
+    viewModel: IrengViewModel,
+    onLogout: () -> Unit
 ) {
+    val session by viewModel.session.collectAsStateWithLifecycle()
+    val lxcServers by viewModel.lxcServers.collectAsStateWithLifecycle()
+    val kvmServers by viewModel.kvmServers.collectAsStateWithLifecycle()
+    val usersList by viewModel.users.collectAsStateWithLifecycle()
+    val lxcCount = lxcServers.size
+    val kvmCount = kvmServers.size
+    val userCount = usersList.size
+    val currencyFormatter = remember {
+        NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
+            maximumFractionDigits = 0
+        }
+    }
+
     val context = LocalContext.current
     val scrollState = rememberScrollState()
 

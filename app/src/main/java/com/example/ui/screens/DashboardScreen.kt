@@ -33,19 +33,25 @@ import com.example.ui.theme.*
 import java.text.NumberFormat
 import java.util.Locale
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.viewmodel.IrengViewModel
+
 @Composable
 fun DashboardScreen(
-    statsResponse: DashboardStatsResponse?,
-    session: SessionConfig?,
-    onRefresh: () -> Unit,
-    onToggleDemo: (Boolean) -> Unit,
-    onLogout: () -> Unit,
-    isLoading: Boolean,
-    onNavigateToTab: (Int) -> Unit = {}
+    viewModel: IrengViewModel,
+    onNavigateToTab: (Int) -> Unit = {},
+    onLogout: () -> Unit
 ) {
-    val stats = statsResponse?.stats
-    val nodes = statsResponse?.nodes ?: emptyList()
-    val recentInvoices = statsResponse?.recentInvoices ?: emptyList()
+    val statsResponse by viewModel.dashboardStats.collectAsStateWithLifecycle()
+    val session by viewModel.session.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val onRefresh: () -> Unit = { viewModel.refreshAll() }
+    val onToggleDemo: (Boolean) -> Unit = { viewModel.toggleDemoMode(it) }
+
+    val responseVal = statsResponse
+    val stats = responseVal?.stats
+    val nodes = responseVal?.nodes ?: emptyList()
+    val recentInvoices = responseVal?.recentInvoices ?: emptyList()
 
     val currencyFormatter = remember {
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
@@ -128,9 +134,10 @@ fun DashboardScreen(
 
         // Custom Canvas Charts Section
         item {
-            if (statsResponse?.charts != null) {
+            val charts = responseVal?.charts
+            if (charts != null) {
                 ChartsSection(
-                    charts = statsResponse.charts,
+                    charts = charts,
                     currencyFormatter = currencyFormatter
                 )
             }
@@ -146,7 +153,7 @@ fun DashboardScreen(
                 EmptyStateCard(msg = "No nodes detected. Synchronize with Proxmox.")
             }
         } else {
-            items(nodes) { node ->
+            items(nodes, key = { it.name }) { node ->
                 NodeStatusCard(node = node)
             }
         }
@@ -161,7 +168,7 @@ fun DashboardScreen(
                 EmptyStateCard(msg = "No recent invoices logged.")
             }
         } else {
-            items(recentInvoices) { invoice ->
+            items(recentInvoices, key = { it.id }) { invoice ->
                 InvoiceLogCard(invoice = invoice, currencyFormatter = currencyFormatter)
             }
         }

@@ -25,53 +25,63 @@ import com.example.data.model.*
 import com.example.ui.theme.*
 import java.text.NumberFormat
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.viewmodel.IrengViewModel
+
 @Composable
 fun AdminToolsScreen(
-    users: List<ClientUserEntity>,
-    coupons: List<Coupon>,
-    tickets: List<Ticket>,
-    backups: List<Backup>,
-    products: List<Product>,
-    blogPosts: List<BlogPost>,
-    siteSettings: List<SiteSetting>,
-    onCreateUser: (String, String, String, String?) -> Unit,
-    onEditUser: (Int, String, String, String, String?) -> Unit,
-    onDeleteUser: (Int) -> Unit,
-    onAdjustBalance: (Int, String, Double, String) -> Unit,
-    onCreateCoupon: (String, String, String, Double, String?) -> Unit,
-    onDeleteCoupon: (Int) -> Unit,
-    onReplyTicket: (String, String) -> Unit,
-    onUpdateTicketStatus: (String, String) -> Unit,
-    onCreateBackup: () -> Unit,
-    onRestoreBackup: (String) -> Unit,
-    onDeleteBackup: (String) -> Unit,
+    viewModel: IrengViewModel,
     onDownloadBackup: (String) -> Unit,
-    onCreateProduct: (String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit,
-    onEditProduct: (Int, String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit,
-    onDeleteProduct: (Int) -> Unit,
-    currencyFormatter: NumberFormat,
-    nodeHealth: Map<String, Any>?,
-    lxcNetworking: Map<String, Any>?,
-    onRefreshNodeHealth: () -> Unit,
-    onRefreshNetworking: () -> Unit,
-    onSyncSshPorts: () -> Unit,
-    onReconcilePortForward: (Int) -> Unit,
-    onRemoveUnauthorizedPortForward: (String, String, Int, String, Int) -> Unit,
-    onReconcileDomain: (Int) -> Unit,
-    onRemoveUnauthorizedDomain: (String, String) -> Unit,
-    onAssignPortForward: (String, String, Int, String, Int, Int, String?) -> Unit,
-    onAssignDomain: (String, String, String, Int, Int) -> Unit,
-    onCreatePost: (String, String, String?, Boolean) -> Unit,
-    onEditPost: (Int, String, String, String?, Boolean) -> Unit,
-    onDeletePost: (Int) -> Unit,
-    onUpdateSettings: (Map<String, String>) -> Unit,
-    onTestWebhook: () -> Unit,
     onExportUsersExcel: () -> Unit,
-    onImportUsersExcel: (ByteArray, String) -> Unit,
-    couponValidationResult: CouponValidationResponse?,
-    onValidateCoupon: (String?, Int, String?, Int?) -> Unit,
-    onClearCouponValidation: () -> Unit
+    onImportUsersExcel: (ByteArray, String) -> Unit
 ) {
+    val users by viewModel.users.collectAsStateWithLifecycle()
+    val coupons by viewModel.coupons.collectAsStateWithLifecycle()
+    val tickets by viewModel.tickets.collectAsStateWithLifecycle()
+    val backups by viewModel.backups.collectAsStateWithLifecycle()
+    val products by viewModel.products.collectAsStateWithLifecycle()
+    val blogPosts by viewModel.blogPosts.collectAsStateWithLifecycle()
+    val siteSettings by viewModel.siteSettings.collectAsStateWithLifecycle()
+    val nodeHealth by viewModel.nodeHealth.collectAsStateWithLifecycle()
+    val lxcNetworking by viewModel.lxcNetworking.collectAsStateWithLifecycle()
+    val couponValidationResult by viewModel.couponValidationResult.collectAsStateWithLifecycle()
+
+    val currencyFormatter = remember {
+        NumberFormat.getCurrencyInstance(java.util.Locale("id", "ID")).apply {
+            maximumFractionDigits = 0
+        }
+    }
+
+    val onCreateUser: (String, String, String, String?) -> Unit = { name, email, role, wa -> viewModel.createUser(name, email, role, wa) }
+    val onEditUser: (Int, String, String, String, String?) -> Unit = { id, name, email, role, wa -> viewModel.editUser(id, name, email, role, wa) }
+    val onDeleteUser: (Int) -> Unit = { id -> viewModel.deleteUser(id) }
+    val onAdjustBalance: (Int, String, Double, String) -> Unit = { id, dir, amt, reason -> viewModel.adjustUserBalance(id, dir, amt, reason) }
+    val onCreateCoupon: (String, String, String, Double, String?) -> Unit = { code, type, scope, value, desc -> viewModel.createCoupon(code, type, scope, value, desc) }
+    val onDeleteCoupon: (Int) -> Unit = { id -> viewModel.deleteCoupon(id) }
+    val onReplyTicket: (String, String) -> Unit = { id, msg -> viewModel.replyToTicket(id, msg) }
+    val onUpdateTicketStatus: (String, String) -> Unit = { id, status -> viewModel.updateTicketStatus(id, status) }
+    val onCreateBackup: () -> Unit = { viewModel.createBackup() }
+    val onRestoreBackup: (String) -> Unit = { name -> viewModel.restoreBackup(name) }
+    val onDeleteBackup: (String) -> Unit = { name -> viewModel.deleteBackup(name) }
+    val onCreateProduct: (String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit = { name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active -> viewModel.createProduct(name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active) }
+    val onEditProduct: (Int, String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit = { id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active -> viewModel.editProduct(id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active) }
+    val onDeleteProduct: (Int) -> Unit = { id -> viewModel.deleteProduct(id) }
+    val onRefreshNodeHealth: () -> Unit = { viewModel.fetchLxcNodeHealth() }
+    val onRefreshNetworking: () -> Unit = { viewModel.fetchLxcNetworking() }
+    val onSyncSshPorts: () -> Unit = { viewModel.syncLxcSshPorts() }
+    val onReconcilePortForward: (Int) -> Unit = { dbId -> viewModel.reconcilePortForward(dbId) }
+    val onRemoveUnauthorizedPortForward: (String, String, Int, String, Int) -> Unit = { node, proto, extPort, intIp, intPort -> viewModel.removeUnauthorizedPortForward(node, proto, extPort, intIp, intPort) }
+    val onReconcileDomain: (Int) -> Unit = { dbId -> viewModel.reconcileDomain(dbId) }
+    val onRemoveUnauthorizedDomain: (String, String) -> Unit = { node, dom -> viewModel.removeUnauthorizedDomain(node, dom) }
+    val onAssignPortForward: (String, String, Int, String, Int, Int, String?) -> Unit = { node, proto, extPort, intIp, intPort, uId, desc -> viewModel.assignPortForward(node, proto, extPort, intIp, intPort, uId, desc) }
+    val onAssignDomain: (String, String, String, Int, Int) -> Unit = { node, dom, intIp, intPort, uId -> viewModel.assignDomain(node, dom, intIp, intPort, uId) }
+    val onCreatePost: (String, String, String?, Boolean) -> Unit = { title, content, img, pub -> viewModel.createBlogPost(title, content, img, pub) }
+    val onEditPost: (Int, String, String, String?, Boolean) -> Unit = { id, title, content, img, pub -> viewModel.editBlogPost(id, title, content, img, pub) }
+    val onDeletePost: (Int) -> Unit = { id -> viewModel.deleteBlogPost(id) }
+    val onUpdateSettings: (Map<String, String>) -> Unit = { settings -> viewModel.updateSiteSettings(settings) }
+    val onTestWebhook: () -> Unit = { viewModel.testLandingWebhook() }
+    val onValidateCoupon: (String?, Int, String?, Int?) -> Unit = { code, prodId, type, months -> viewModel.validateCoupon(code, prodId, type, months) }
+    val onClearCouponValidation: () -> Unit = { viewModel.clearCouponValidation() }
     var activeSubTool by remember { mutableStateOf<Int?>(null) } // null: Grid menu, 1: Users, 2: Coupons, 3: Tickets, 4: Backups, 5: Products, 6: LXC Edge, 7: Blog Manager, 8: Landing CMS
 
     Box(modifier = Modifier.fillMaxSize().background(SlateBackground)) {
@@ -366,7 +376,7 @@ fun UsersToolView(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 100.dp)
             ) {
-                items(filtered) { user ->
+                items(filtered, key = { it.id }) { user ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = SlateSurface),
@@ -736,7 +746,7 @@ fun CouponsToolView(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
-                    items(coupons) { coupon ->
+                    items(coupons, key = { it.id }) { coupon ->
                         val isPercent = coupon.type == "percent"
 
                         Card(
@@ -880,7 +890,7 @@ fun TicketsToolView(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(tickets) { ticket ->
+                items(tickets, key = { it.id }) { ticket ->
                     val isClosed = ticket.status == "closed"
                     val isPendingAdmin = ticket.status == "open" || ticket.status == "customer_reply"
 
@@ -998,7 +1008,7 @@ fun TicketsToolView(
                     }
                 }
 
-                items(activeTicket.replies) { r ->
+                items(activeTicket.replies, key = { r -> r.id }) { r ->
                     val isAdmin = r.userId == 0
 
                     Row(
@@ -1120,7 +1130,7 @@ fun BackupsToolView(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
-                    items(backups) { backup ->
+                    items(backups, key = { it.filename }) { backup ->
                         val sizeMb = String.format("%.2f MB", backup.size.toDouble() / (1024 * 1024))
 
                         Card(
@@ -1285,7 +1295,7 @@ fun ProductsToolView(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 100.dp)
             ) {
-                items(itemsToDisplay) { plan ->
+                items(itemsToDisplay, key = { it.id }) { plan ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = if (plan.isActive) SlateSurface else SlateSurfaceElevated),
@@ -1860,7 +1870,7 @@ fun LxcNetworkingToolView(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             contentPadding = PaddingValues(bottom = 20.dp)
                         ) {
-                            items(forwardsList) { rule ->
+                            items(forwardsList, key = { (it["id"] as? Number)?.toLong() ?: it.hashCode().toLong() }) { rule ->
                                 val id = (rule["id"] as? Double ?: rule["id"] as? Int ?: 0).toInt()
                                 val node = rule["node"] as? String ?: "Unknown"
                                 val proto = rule["protocol"] as? String ?: "tcp"
@@ -2004,7 +2014,7 @@ fun LxcNetworkingToolView(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             contentPadding = PaddingValues(bottom = 20.dp)
                         ) {
-                            items(domainsList) { rule ->
+                            items(domainsList, key = { (it["id"] as? Number)?.toLong() ?: it.hashCode().toLong() }) { rule ->
                                 val id = (rule["id"] as? Double ?: rule["id"] as? Int ?: 0).toInt()
                                 val node = rule["node"] as? String ?: "Unknown"
                                 val domain = rule["domain"] as? String ?: "Unknown"
@@ -2554,7 +2564,7 @@ fun BlogToolView(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
-                    items(filtered) { post ->
+                    items(filtered, key = { it.id }) { post ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = SlateSurface),
@@ -2759,7 +2769,7 @@ fun LandingCmsToolView(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 100.dp)
             ) {
-                items(settings) { setting ->
+                items(settings, key = { it.key }) { setting ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = SlateSurface),

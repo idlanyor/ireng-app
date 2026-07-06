@@ -41,32 +41,6 @@ class MainActivity : ComponentActivity() {
                 val session by viewModel.session.collectAsStateWithLifecycle()
                 val userRole by viewModel.userRole.collectAsStateWithLifecycle()
                 val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-                val lxcList by viewModel.lxcServers.collectAsStateWithLifecycle()
-                val kvmList by viewModel.kvmServers.collectAsStateWithLifecycle()
-                val usersList by viewModel.users.collectAsStateWithLifecycle()
-                val couponsList by viewModel.coupons.collectAsStateWithLifecycle()
-                val ticketsList by viewModel.tickets.collectAsStateWithLifecycle()
-                val backupsList by viewModel.backups.collectAsStateWithLifecycle()
-                val productsList by viewModel.products.collectAsStateWithLifecycle()
-                val statsResponse by viewModel.dashboardStats.collectAsStateWithLifecycle()
-                val nodeHealthState by viewModel.nodeHealth.collectAsStateWithLifecycle()
-                val lxcNetworkingState by viewModel.lxcNetworking.collectAsStateWithLifecycle()
-                val blogPostsList by viewModel.blogPosts.collectAsStateWithLifecycle()
-                val siteSettingsList by viewModel.siteSettings.collectAsStateWithLifecycle()
-                val couponValidationResult by viewModel.couponValidationResult.collectAsStateWithLifecycle()
-
-                // Client data states
-                val clientProfile by viewModel.clientProfile.collectAsStateWithLifecycle()
-                val clientLxcServers by viewModel.clientLxcServers.collectAsStateWithLifecycle()
-                val clientKvmServers by viewModel.clientKvmServers.collectAsStateWithLifecycle()
-                val clientProducts by viewModel.clientProducts.collectAsStateWithLifecycle()
-                val clientTickets by viewModel.clientTickets.collectAsStateWithLifecycle()
-                val clientTicketDetail by viewModel.clientTicketDetail.collectAsStateWithLifecycle()
-                val clientApiTokens by viewModel.clientApiTokens.collectAsStateWithLifecycle()
-                val clientLxcNodes by viewModel.clientLxcNodes.collectAsStateWithLifecycle()
-                val clientNewToken by viewModel.clientNewToken.collectAsStateWithLifecycle()
-                val clientIsLoading by viewModel.clientIsLoading.collectAsStateWithLifecycle()
-                val clientLookingGlassResult by viewModel.clientLookingGlassResult.collectAsStateWithLifecycle()
 
                 // State representing current main destination screen if logged in
                 var currentNavigationTab by remember { mutableStateOf(0) } // 0: Dashboard, 1: Servers, 2: Tools, 3: Profile
@@ -240,62 +214,19 @@ class MainActivity : ComponentActivity() {
                                 ) { tab ->
                                     when (tab) {
                                         0 -> DashboardScreen(
+                                             viewModel = viewModel,
                                              onNavigateToTab = { currentNavigationTab = it },
-                                            statsResponse = statsResponse,
-                                            session = session,
-                                            onRefresh = { viewModel.refreshAll() },
-                                            onToggleDemo = { viewModel.toggleDemoMode(it) },
-                                            onLogout = {
-                                                hasLoggedOut = true
-                                                isUserAuthenticated = false
-                                                viewModel.logout()
-                                            },
-                                            isLoading = isLoading
+                                             onLogout = {
+                                                 hasLoggedOut = true
+                                                 isUserAuthenticated = false
+                                                 viewModel.logout()
+                                             }
                                         )
                                         1 -> ServersScreen(
-                                            lxcList = lxcList,
-                                            kvmList = kvmList,
-                                            usersList = usersList,
-                                            onPowerAction = { id, act -> viewModel.triggerLxcPower(id, act) },
-                                            onRepairSsh = { id -> viewModel.repairLxcSsh(id) },
-                                            onRenewLxc = { id -> viewModel.renewLxc(id) },
-                                            onDeleteLxc = { id -> viewModel.deleteLxc(id) },
-                                            onSyncProxmox = { viewModel.syncLxcFromProxmox() },
-                                            onCreateLxc = { hostname, node, uId, ram, cpu, disk ->
-                                                viewModel.createLxc(hostname, node, uId, ram, cpu, disk)
-                                            },
-                                            onAttachLxc = { uId, vmid, node, rootPass, sshPort ->
-                                                viewModel.attachExistingLxc(uId, vmid, node, rootPass, sshPort, null, null, null, null, null, null, null, null, null)
-                                            },
-                                            onMigrateLxc = { id, targetNode -> viewModel.migrateLxc(id, targetNode, online = true, targetStorage = null) },
-                                            onSetDueDateLxc = { id, dateStr -> viewModel.setLxcDueDate(id, dateStr) },
-                                            onCreateKvm = { hostname, plan, ram, cpu, disk, ip, uId ->
-                                                viewModel.createKvm(hostname, plan, ram, cpu, disk, ip, uId)
-                                            },
-                                            onRenewKvm = { id -> viewModel.renewKvm(id) },
-                                            onRenewKvmFromBalance = { id -> viewModel.renewKvmFromBalance(id) },
-                                            onDeleteKvm = { id -> viewModel.deleteKvm(id) },
-                                            onUpdateKvm = { id, request -> viewModel.updateKvm(id, request) }
+                                            viewModel = viewModel
                                         )
                                         2 -> AdminToolsScreen(
-                                             users = usersList,
-                                             coupons = couponsList,
-                                             tickets = ticketsList,
-                                             backups = backupsList,
-                                             products = productsList,
-                                             blogPosts = blogPostsList,
-                                             siteSettings = siteSettingsList,
-                                             onCreateUser = { name, email, role, wa -> viewModel.createUser(name, email, role, wa) },
-                                             onEditUser = { id, name, email, role, wa -> viewModel.editUser(id, name, email, role, wa) },
-                                             onDeleteUser = { id -> viewModel.deleteUser(id) },
-                                             onAdjustBalance = { id, dir, amt, reason -> viewModel.adjustUserBalance(id, dir, amt, reason) },
-                                             onCreateCoupon = { code, type, scope, value, desc -> viewModel.createCoupon(code, type, scope, value, desc) },
-                                             onDeleteCoupon = { id -> viewModel.deleteCoupon(id) },
-                                             onReplyTicket = { id, msg -> viewModel.replyToTicket(id, msg) },
-                                             onUpdateTicketStatus = { id, status -> viewModel.updateTicketStatus(id, status) },
-                                             onCreateBackup = { viewModel.createBackup() },
-                                             onRestoreBackup = { name -> viewModel.restoreBackup(name) },
-                                             onDeleteBackup = { name -> viewModel.deleteBackup(name) },
+                                             viewModel = viewModel,
                                              onDownloadBackup = { filename ->
                                                  viewModel.downloadBackup(filename) { bytes ->
                                                      if (bytes != null) {
@@ -309,38 +240,6 @@ class MainActivity : ComponentActivity() {
                                                      }
                                                  }
                                              },
-                                             onCreateProduct = { name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active ->
-                                                 viewModel.createProduct(name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active)
-                                             },
-                                             onEditProduct = { id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active ->
-                                                 viewModel.editProduct(id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active)
-                                             },
-                                             onDeleteProduct = { id -> viewModel.deleteProduct(id) },
-                                             currencyFormatter = currencyFormatter,
-                                             nodeHealth = nodeHealthState,
-                                             lxcNetworking = lxcNetworkingState,
-                                             onRefreshNodeHealth = { viewModel.fetchLxcNodeHealth() },
-                                             onRefreshNetworking = { viewModel.fetchLxcNetworking() },
-                                             onSyncSshPorts = { viewModel.syncLxcSshPorts() },
-                                             onReconcilePortForward = { dbId -> viewModel.reconcilePortForward(dbId) },
-                                             onRemoveUnauthorizedPortForward = { node, proto, extPort, intIp, intPort ->
-                                                 viewModel.removeUnauthorizedPortForward(node, proto, extPort, intIp, intPort)
-                                             },
-                                             onReconcileDomain = { dbId -> viewModel.reconcileDomain(dbId) },
-                                             onRemoveUnauthorizedDomain = { node, dom ->
-                                                 viewModel.removeUnauthorizedDomain(node, dom)
-                                             },
-                                             onAssignPortForward = { node, proto, extPort, intIp, intPort, uId, desc ->
-                                                 viewModel.assignPortForward(node, proto, extPort, intIp, intPort, uId, desc)
-                                             },
-                                             onAssignDomain = { node, dom, intIp, intPort, uId ->
-                                                 viewModel.assignDomain(node, dom, intIp, intPort, uId)
-                                             },
-                                             onCreatePost = { title, content, img, pub -> viewModel.createBlogPost(title, content, img, pub) },
-                                             onEditPost = { id, title, content, img, pub -> viewModel.editBlogPost(id, title, content, img, pub) },
-                                             onDeletePost = { id -> viewModel.deleteBlogPost(id) },
-                                             onUpdateSettings = { settings -> viewModel.updateSiteSettings(settings) },
-                                             onTestWebhook = { viewModel.testLandingWebhook() },
                                              onExportUsersExcel = {
                                                  viewModel.exportUsersExcel { bytes ->
                                                      if (bytes != null) {
@@ -354,22 +253,15 @@ class MainActivity : ComponentActivity() {
                                                      }
                                                  }
                                              },
-                                             onImportUsersExcel = { bytes, name -> viewModel.importUsersExcel(bytes, name) },
-                                             couponValidationResult = couponValidationResult,
-                                             onValidateCoupon = { code, prodId, type, months -> viewModel.validateCoupon(code, prodId, type, months) },
-                                             onClearCouponValidation = { viewModel.clearCouponValidation() }
-                                         )
+                                             onImportUsersExcel = { bytes, name -> viewModel.importUsersExcel(bytes, name) }
+                                        )
                                         3 -> ProfileScreen(
-                                            session = session,
-                                            lxcCount = lxcList.size,
-                                            kvmCount = kvmList.size,
-                                            userCount = usersList.size,
+                                            viewModel = viewModel,
                                             onLogout = {
                                                 hasLoggedOut = true
                                                 isUserAuthenticated = false
                                                 viewModel.logout()
-                                            },
-                                            currencyFormatter = currencyFormatter
+                                            }
                                         )
                                     }
                                 }
@@ -378,42 +270,12 @@ class MainActivity : ComponentActivity() {
                     } else {
                         // ═══════════ CLIENT INTERFACE ═══════════
                         ClientScreen(
-                            token = session?.token ?: "",
-                            profile = clientProfile,
-                            lxcServers = clientLxcServers,
-                            kvmServers = clientKvmServers,
-                            products = clientProducts,
-                            tickets = clientTickets,
-                            ticketDetail = clientTicketDetail,
-                            apiTokens = clientApiTokens,
-                            lxcNodes = clientLxcNodes,
-                            newToken = clientNewToken,
-                            isLoading = clientIsLoading,
-                            lookingGlassResult = clientLookingGlassResult,
+                            viewModel = viewModel,
                             onLogout = {
                                 hasLoggedOut = true
                                 isUserAuthenticated = false
                                 viewModel.logout()
-                            },
-                            onRefresh = { viewModel.refreshClientDataFromSession() },
-                            onLxcPower = { id, act -> viewModel.clientLxcPowerAction(session?.token ?: "", id, act) },
-                            onLxcRenew = { id -> viewModel.clientLxcRenew(session?.token ?: "", id) },
-                            onLxcRepairSsh = { id -> viewModel.clientLxcRepairSsh(session?.token ?: "", id) },
-                            onKvmRenew = { id -> viewModel.clientKvmRenew(session?.token ?: "", id) },
-                            onFetchTicketDetail = { extId -> viewModel.fetchClientTicketDetail(session?.token ?: "", extId) },
-                            onReplyTicket = { extId, msg -> viewModel.clientReplyToTicket(session?.token ?: "", extId, msg) },
-                            onCloseTicket = { extId -> viewModel.clientCloseTicket(session?.token ?: "", extId) },
-                            onReopenTicket = { extId -> viewModel.clientReopenTicket(session?.token ?: "", extId) },
-                            onCreateTicket = { subj, msg, cat, pri -> viewModel.clientCreateTicket(session?.token ?: "", subj, msg, cat, pri) },
-                            onCreateApiToken = { name -> viewModel.clientCreateApiToken(session?.token ?: "", name) },
-                            onDeleteApiToken = { id -> viewModel.clientDeleteApiToken(session?.token ?: "", id) },
-                            onCreateLxcOrder = { prodId, months, coupon, node ->
-                                viewModel.clientOrderLxc(session?.token ?: "", prodId, months, coupon, node)
-                            },
-                            onClearNewToken = { viewModel.clientClearNewToken() },
-                            onRunLookingGlass = { host, cmd -> viewModel.clientRunLookingGlass(session?.token ?: "", host, cmd) },
-                            onClearLookingGlass = { viewModel.clientClearLookingGlass() },
-                            onFetchNodes = { viewModel.fetchClientLxcNodes(session?.token ?: "") }
+                            }
                         )
                     }
                 }
