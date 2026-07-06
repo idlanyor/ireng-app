@@ -32,26 +32,25 @@ import com.example.data.model.*
 import com.example.ui.theme.*
 import java.text.NumberFormat
 import java.util.Locale
-
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.IrengViewModel
 
 @Composable
 fun DashboardScreen(
     viewModel: IrengViewModel,
-    onNavigateToTab: (Int) -> Unit = {},
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onNavigateToTab: (Int) -> Unit = {}
 ) {
     val statsResponse by viewModel.dashboardStats.collectAsStateWithLifecycle()
     val session by viewModel.session.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
-    val onRefresh: () -> Unit = { viewModel.refreshAll() }
+
+    val onRefresh = { viewModel.refreshAll() }
     val onToggleDemo: (Boolean) -> Unit = { viewModel.toggleDemoMode(it) }
 
-    val responseVal = statsResponse
-    val stats = responseVal?.stats
-    val nodes = responseVal?.nodes ?: emptyList()
-    val recentInvoices = responseVal?.recentInvoices ?: emptyList()
+    val stats = statsResponse?.stats
+    val nodes = statsResponse?.nodes ?: emptyList()
+    val recentInvoices = statsResponse?.recentInvoices ?: emptyList()
 
     val currencyFormatter = remember {
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
@@ -134,7 +133,7 @@ fun DashboardScreen(
 
         // Custom Canvas Charts Section
         item {
-            val charts = responseVal?.charts
+            val charts = statsResponse?.charts
             if (charts != null) {
                 ChartsSection(
                     charts = charts,
@@ -153,7 +152,7 @@ fun DashboardScreen(
                 EmptyStateCard(msg = "No nodes detected. Synchronize with Proxmox.")
             }
         } else {
-            items(nodes, key = { it.name }) { node ->
+            items(nodes) { node ->
                 NodeStatusCard(node = node)
             }
         }
@@ -168,7 +167,7 @@ fun DashboardScreen(
                 EmptyStateCard(msg = "No recent invoices logged.")
             }
         } else {
-            items(recentInvoices, key = { it.id }) { invoice ->
+            items(recentInvoices) { invoice ->
                 InvoiceLogCard(invoice = invoice, currencyFormatter = currencyFormatter)
             }
         }

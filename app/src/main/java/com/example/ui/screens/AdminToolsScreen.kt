@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.*
 import com.example.ui.theme.*
 import java.text.NumberFormat
-
+import java.util.Locale
+import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.IrengViewModel
 
@@ -35,27 +36,17 @@ fun AdminToolsScreen(
     onExportUsersExcel: () -> Unit,
     onImportUsersExcel: (ByteArray, String) -> Unit
 ) {
-    val users by viewModel.users.collectAsStateWithLifecycle()
-    val coupons by viewModel.coupons.collectAsStateWithLifecycle()
-    val tickets by viewModel.tickets.collectAsStateWithLifecycle()
-    val backups by viewModel.backups.collectAsStateWithLifecycle()
-    val products by viewModel.products.collectAsStateWithLifecycle()
-    val blogPosts by viewModel.blogPosts.collectAsStateWithLifecycle()
-    val siteSettings by viewModel.siteSettings.collectAsStateWithLifecycle()
-    val nodeHealth by viewModel.nodeHealth.collectAsStateWithLifecycle()
-    val lxcNetworking by viewModel.lxcNetworking.collectAsStateWithLifecycle()
-    val couponValidationResult by viewModel.couponValidationResult.collectAsStateWithLifecycle()
+    var activeSubTool by remember { mutableStateOf<Int?>(null) } // null: Grid menu, 1: Users, 2: Coupons, 3: Tickets, 4: Backups, 5: Products, 6: LXC Edge, 7: Blog Manager, 8: Landing CMS
 
     val currencyFormatter = remember {
-        NumberFormat.getCurrencyInstance(java.util.Locale("id", "ID")).apply {
-            maximumFractionDigits = 0
-        }
+        NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply { maximumFractionDigits = 0 }
     }
 
     val onCreateUser: (String, String, String, String?) -> Unit = { name, email, role, wa -> viewModel.createUser(name, email, role, wa) }
     val onEditUser: (Int, String, String, String, String?) -> Unit = { id, name, email, role, wa -> viewModel.editUser(id, name, email, role, wa) }
     val onDeleteUser: (Int) -> Unit = { id -> viewModel.deleteUser(id) }
     val onAdjustBalance: (Int, String, Double, String) -> Unit = { id, dir, amt, reason -> viewModel.adjustUserBalance(id, dir, amt, reason) }
+
     val onCreateCoupon: (String, String, String, Double, String?) -> Unit = { code, type, scope, value, desc -> viewModel.createCoupon(code, type, scope, value, desc) }
     val onDeleteCoupon: (Int) -> Unit = { id -> viewModel.deleteCoupon(id) }
     val onReplyTicket: (String, String) -> Unit = { id, msg -> viewModel.replyToTicket(id, msg) }
@@ -63,26 +54,41 @@ fun AdminToolsScreen(
     val onCreateBackup: () -> Unit = { viewModel.createBackup() }
     val onRestoreBackup: (String) -> Unit = { name -> viewModel.restoreBackup(name) }
     val onDeleteBackup: (String) -> Unit = { name -> viewModel.deleteBackup(name) }
-    val onCreateProduct: (String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit = { name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active -> viewModel.createProduct(name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active) }
-    val onEditProduct: (Int, String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit = { id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active -> viewModel.editProduct(id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active) }
+
+    val onCreateProduct: (String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit = { name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active ->
+        viewModel.createProduct(name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active)
+    }
+    val onEditProduct: (Int, String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit = { id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active ->
+        viewModel.editProduct(id, name, cat, price, cpu, ram, disk, stock, speed, bwidth, desc, billing, active)
+    }
     val onDeleteProduct: (Int) -> Unit = { id -> viewModel.deleteProduct(id) }
+
     val onRefreshNodeHealth: () -> Unit = { viewModel.fetchLxcNodeHealth() }
     val onRefreshNetworking: () -> Unit = { viewModel.fetchLxcNetworking() }
     val onSyncSshPorts: () -> Unit = { viewModel.syncLxcSshPorts() }
     val onReconcilePortForward: (Int) -> Unit = { dbId -> viewModel.reconcilePortForward(dbId) }
-    val onRemoveUnauthorizedPortForward: (String, String, Int, String, Int) -> Unit = { node, proto, extPort, intIp, intPort -> viewModel.removeUnauthorizedPortForward(node, proto, extPort, intIp, intPort) }
+    val onRemoveUnauthorizedPortForward: (String, String, Int, String, Int) -> Unit = { node, proto, extPort, intIp, intPort ->
+        viewModel.removeUnauthorizedPortForward(node, proto, extPort, intIp, intPort)
+    }
     val onReconcileDomain: (Int) -> Unit = { dbId -> viewModel.reconcileDomain(dbId) }
-    val onRemoveUnauthorizedDomain: (String, String) -> Unit = { node, dom -> viewModel.removeUnauthorizedDomain(node, dom) }
-    val onAssignPortForward: (String, String, Int, String, Int, Int, String?) -> Unit = { node, proto, extPort, intIp, intPort, uId, desc -> viewModel.assignPortForward(node, proto, extPort, intIp, intPort, uId, desc) }
-    val onAssignDomain: (String, String, String, Int, Int) -> Unit = { node, dom, intIp, intPort, uId -> viewModel.assignDomain(node, dom, intIp, intPort, uId) }
+    val onRemoveUnauthorizedDomain: (String, String) -> Unit = { node, dom ->
+        viewModel.removeUnauthorizedDomain(node, dom)
+    }
+    val onAssignPortForward: (String, String, Int, String, Int, Int, String?) -> Unit = { node, proto, extPort, intIp, intPort, uId, desc ->
+        viewModel.assignPortForward(node, proto, extPort, intIp, intPort, uId, desc)
+    }
+    val onAssignDomain: (String, String, String, Int, Int) -> Unit = { node, dom, intIp, intPort, uId ->
+        viewModel.assignDomain(node, dom, intIp, intPort, uId)
+    }
+
     val onCreatePost: (String, String, String?, Boolean) -> Unit = { title, content, img, pub -> viewModel.createBlogPost(title, content, img, pub) }
     val onEditPost: (Int, String, String, String?, Boolean) -> Unit = { id, title, content, img, pub -> viewModel.editBlogPost(id, title, content, img, pub) }
     val onDeletePost: (Int) -> Unit = { id -> viewModel.deleteBlogPost(id) }
+
     val onUpdateSettings: (Map<String, String>) -> Unit = { settings -> viewModel.updateSiteSettings(settings) }
     val onTestWebhook: () -> Unit = { viewModel.testLandingWebhook() }
     val onValidateCoupon: (String?, Int, String?, Int?) -> Unit = { code, prodId, type, months -> viewModel.validateCoupon(code, prodId, type, months) }
     val onClearCouponValidation: () -> Unit = { viewModel.clearCouponValidation() }
-    var activeSubTool by remember { mutableStateOf<Int?>(null) } // null: Grid menu, 1: Users, 2: Coupons, 3: Tickets, 4: Backups, 5: Products, 6: LXC Edge, 7: Blog Manager, 8: Landing CMS
 
     Box(modifier = Modifier.fillMaxSize().background(SlateBackground)) {
         AnimatedContent(
@@ -112,7 +118,7 @@ fun AdminToolsScreen(
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = NeonCyan)
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                    Text(
+                        Text(
                             text = when (subTool) {
                                 1 -> "Users Directory"
                                 2 -> "Promo Coupons"
@@ -132,15 +138,15 @@ fun AdminToolsScreen(
 
                     Box(modifier = Modifier.weight(1f)) {
                         when (subTool) {
-                            1 -> UsersToolView(users, onCreateUser, onEditUser, onDeleteUser, onAdjustBalance, currencyFormatter, onExportUsersExcel, onImportUsersExcel)
-                            2 -> CouponsToolView(coupons, onCreateCoupon, onDeleteCoupon, couponValidationResult, onValidateCoupon, onClearCouponValidation, products)
-                            3 -> TicketsToolView(tickets, onReplyTicket, onUpdateTicketStatus)
-                            4 -> BackupsToolView(backups, onCreateBackup, onRestoreBackup, onDeleteBackup, onDownloadBackup)
-                            5 -> ProductsToolView(products, currencyFormatter, onCreateProduct, onEditProduct, onDeleteProduct)
+                            1 -> UsersToolView(viewModel.users, onCreateUser, onEditUser, onDeleteUser, onAdjustBalance, currencyFormatter, onExportUsersExcel, onImportUsersExcel)
+                            2 -> CouponsToolView(viewModel.coupons, onCreateCoupon, onDeleteCoupon, viewModel.couponValidationResult, onValidateCoupon, onClearCouponValidation, viewModel.products)
+                            3 -> TicketsToolView(viewModel.tickets, onReplyTicket, onUpdateTicketStatus)
+                            4 -> BackupsToolView(viewModel.backups, onCreateBackup, onRestoreBackup, onDeleteBackup, onDownloadBackup)
+                            5 -> ProductsToolView(viewModel.products, currencyFormatter, onCreateProduct, onEditProduct, onDeleteProduct)
                             6 -> LxcNetworkingToolView(
-                                users = users,
-                                nodeHealth = nodeHealth,
-                                lxcNetworking = lxcNetworking,
+                                usersFlow = viewModel.users,
+                                nodeHealthFlow = viewModel.nodeHealth,
+                                lxcNetworkingFlow = viewModel.lxcNetworking,
                                 onRefreshNodeHealth = onRefreshNodeHealth,
                                 onRefreshNetworking = onRefreshNetworking,
                                 onSyncSshPorts = onSyncSshPorts,
@@ -151,8 +157,8 @@ fun AdminToolsScreen(
                                 onAssignPortForward = onAssignPortForward,
                                 onAssignDomain = onAssignDomain
                             )
-                            7 -> BlogToolView(blogPosts, onCreatePost, onEditPost, onDeletePost)
-                            8 -> LandingCmsToolView(siteSettings, onUpdateSettings, onTestWebhook)
+                            7 -> BlogToolView(viewModel.blogPosts, onCreatePost, onEditPost, onDeletePost)
+                            8 -> LandingCmsToolView(viewModel.siteSettings, onUpdateSettings, onTestWebhook)
                         }
                     }
                 }
@@ -301,7 +307,7 @@ fun ToolMenuCard(
 // ================== 1. USERS UTILITY ==================
 @Composable
 fun UsersToolView(
-    users: List<ClientUserEntity>,
+    usersFlow: StateFlow<List<ClientUserEntity>>,
     onCreateUser: (String, String, String, String?) -> Unit,
     onEditUser: (Int, String, String, String, String?) -> Unit,
     onDeleteUser: (Int) -> Unit,
@@ -310,6 +316,7 @@ fun UsersToolView(
     onExportUsersExcel: () -> Unit,
     onImportUsersExcel: (ByteArray, String) -> Unit
 ) {
+    val users by usersFlow.collectAsStateWithLifecycle()
     var searchQuery by remember { mutableStateOf("") }
     var showCreateUserDialog by remember { mutableStateOf(false) }
     var selectedUserForBalance by remember { mutableStateOf<ClientUserEntity?>(null) }
@@ -376,7 +383,7 @@ fun UsersToolView(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 100.dp)
             ) {
-                items(filtered, key = { it.id }) { user ->
+                items(filtered) { user ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = SlateSurface),
@@ -594,14 +601,17 @@ fun AdjustBalanceDialog(user: ClientUserEntity, onDismiss: () -> Unit, onConfirm
 // ================== 2. COUPONS UTILITY ==================
 @Composable
 fun CouponsToolView(
-    coupons: List<Coupon>,
+    couponsFlow: StateFlow<List<Coupon>>,
     onCreateCoupon: (String, String, String, Double, String?) -> Unit,
     onDeleteCoupon: (Int) -> Unit,
-    validationResult: CouponValidationResponse?,
+    validationResultFlow: StateFlow<CouponValidationResponse?>,
     onValidateCoupon: (String?, Int, String?, Int?) -> Unit,
     onClearValidation: () -> Unit,
-    products: List<Product>
+    productsFlow: StateFlow<List<Product>>
 ) {
+    val coupons by couponsFlow.collectAsStateWithLifecycle()
+    val validationResult by validationResultFlow.collectAsStateWithLifecycle()
+    val products by productsFlow.collectAsStateWithLifecycle()
     var showCreateCouponDialog by remember { mutableStateOf(false) }
     var couponCodeVal by remember { mutableStateOf("") }
     var selectedProductId by remember { mutableStateOf<Int?>(null) }
@@ -689,7 +699,8 @@ fun CouponsToolView(
                             Text("VALIDATE", color = SlateBackground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
 
-                        if (validationResult != null) {
+                        val vResult = validationResult
+                        if (vResult != null) {
                             Button(
                                 onClick = {
                                     couponCodeVal = ""
@@ -705,7 +716,8 @@ fun CouponsToolView(
                         }
                     }
 
-                    if (validationResult != null) {
+                    val vResultForPreview = validationResult
+                    if (vResultForPreview != null) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Box(
                             modifier = Modifier.fillMaxWidth().background(SlateSurface, RoundedCornerShape(8.dp)).padding(10.dp)
@@ -719,12 +731,12 @@ fun CouponsToolView(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Original: IDR ${validationResult.originalAmount.toInt()} | Discount: IDR ${validationResult.discountAmount.toInt()}",
+                                    text = "Original: IDR ${vResultForPreview.originalAmount.toInt()} | Discount: IDR ${vResultForPreview.discountAmount.toInt()}",
                                     color = NeutralWhite,
                                     fontSize = 11.sp
                                 )
                                 Text(
-                                    text = "Final Price: IDR ${validationResult.finalAmount.toInt()}",
+                                    text = "Final Price: IDR ${vResultForPreview.finalAmount.toInt()}",
                                     color = SuccessGreen,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
@@ -746,7 +758,7 @@ fun CouponsToolView(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
-                    items(coupons, key = { it.id }) { coupon ->
+                    items(coupons) { coupon ->
                         val isPercent = coupon.type == "percent"
 
                         Card(
@@ -875,10 +887,11 @@ fun CreateCouponDialog(onDismiss: () -> Unit, onCreate: (String, String, String,
 // ================== 3. SUPPORT TICKETS UTILITY ==================
 @Composable
 fun TicketsToolView(
-    tickets: List<Ticket>,
+    ticketsFlow: StateFlow<List<Ticket>>,
     onReply: (String, String) -> Unit,
     onStatusUpdate: (String, String) -> Unit
 ) {
+    val tickets by ticketsFlow.collectAsStateWithLifecycle()
     var selectedTicket by remember { mutableStateOf<Ticket?>(null) }
     var replyMessage by remember { mutableStateOf("") }
 
@@ -890,7 +903,7 @@ fun TicketsToolView(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(tickets, key = { it.id }) { ticket ->
+                items(tickets) { ticket ->
                     val isClosed = ticket.status == "closed"
                     val isPendingAdmin = ticket.status == "open" || ticket.status == "customer_reply"
 
@@ -1008,7 +1021,7 @@ fun TicketsToolView(
                     }
                 }
 
-                items(activeTicket.replies, key = { r -> r.id }) { r ->
+                items(activeTicket.replies) { r ->
                     val isAdmin = r.userId == 0
 
                     Row(
@@ -1094,12 +1107,13 @@ fun TicketsToolView(
 // ================== 4. SQL BACKUPS UTILITY ==================
 @Composable
 fun BackupsToolView(
-    backups: List<Backup>,
+    backupsFlow: StateFlow<List<Backup>>,
     onCreateBackup: () -> Unit,
     onRestore: (String) -> Unit,
     onDelete: (String) -> Unit,
     onDownload: (String) -> Unit
 ) {
+    val backups by backupsFlow.collectAsStateWithLifecycle()
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Trigger Backups Button
@@ -1130,7 +1144,7 @@ fun BackupsToolView(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
-                    items(backups, key = { it.filename }) { backup ->
+                    items(backups) { backup ->
                         val sizeMb = String.format("%.2f MB", backup.size.toDouble() / (1024 * 1024))
 
                         Card(
@@ -1212,12 +1226,13 @@ fun BackupsToolView(
 // ================== 5. PRODUCTS PRICING UTILITY ==================
 @Composable
 fun ProductsToolView(
-    products: List<Product>,
+    productsFlow: StateFlow<List<Product>>,
     currencyFormatter: NumberFormat,
     onCreateProduct: (String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit,
     onEditProduct: (Int, String, String, Double, Int, Int, Int, Int?, String?, String?, String?, List<Int>?, Boolean) -> Unit,
     onDeleteProduct: (Int) -> Unit
 ) {
+    val products by productsFlow.collectAsStateWithLifecycle()
     var showProductDialog by remember { mutableStateOf(false) }
     var selectedProductForEdit by remember { mutableStateOf<Product?>(null) }
     var selectedCategoryFilter by remember { mutableStateOf("all") }
@@ -1295,7 +1310,7 @@ fun ProductsToolView(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 100.dp)
             ) {
-                items(itemsToDisplay, key = { it.id }) { plan ->
+                items(itemsToDisplay) { plan ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = if (plan.isActive) SlateSurface else SlateSurfaceElevated),
@@ -1643,9 +1658,9 @@ fun ProductFormDialog(
 
 @Composable
 fun LxcNetworkingToolView(
-    users: List<ClientUserEntity>,
-    nodeHealth: Map<String, Any>?,
-    lxcNetworking: Map<String, Any>?,
+    usersFlow: StateFlow<List<ClientUserEntity>>,
+    nodeHealthFlow: StateFlow<Map<String, Any>?>,
+    lxcNetworkingFlow: StateFlow<Map<String, Any>?>,
     onRefreshNodeHealth: () -> Unit,
     onRefreshNetworking: () -> Unit,
     onSyncSshPorts: () -> Unit,
@@ -1656,6 +1671,9 @@ fun LxcNetworkingToolView(
     onAssignPortForward: (String, String, Int, String, Int, Int, String?) -> Unit,
     onAssignDomain: (String, String, String, Int, Int) -> Unit
 ) {
+    val users by usersFlow.collectAsStateWithLifecycle()
+    val nodeHealth by nodeHealthFlow.collectAsStateWithLifecycle()
+    val lxcNetworking by lxcNetworkingFlow.collectAsStateWithLifecycle()
     var networkTab by remember { mutableStateOf(0) } // 0: Nodes, 1: NAT Rules, 2: Domains
 
     var showAddForwardDialog by remember { mutableStateOf(false) }
@@ -1870,7 +1888,7 @@ fun LxcNetworkingToolView(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             contentPadding = PaddingValues(bottom = 20.dp)
                         ) {
-                            items(forwardsList, key = { (it["id"] as? Number)?.toLong() ?: it.hashCode().toLong() }) { rule ->
+                            items(forwardsList) { rule ->
                                 val id = (rule["id"] as? Double ?: rule["id"] as? Int ?: 0).toInt()
                                 val node = rule["node"] as? String ?: "Unknown"
                                 val proto = rule["protocol"] as? String ?: "tcp"
@@ -2014,7 +2032,7 @@ fun LxcNetworkingToolView(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             contentPadding = PaddingValues(bottom = 20.dp)
                         ) {
-                            items(domainsList, key = { (it["id"] as? Number)?.toLong() ?: it.hashCode().toLong() }) { rule ->
+                            items(domainsList) { rule ->
                                 val id = (rule["id"] as? Double ?: rule["id"] as? Int ?: 0).toInt()
                                 val node = rule["node"] as? String ?: "Unknown"
                                 val domain = rule["domain"] as? String ?: "Unknown"
@@ -2523,11 +2541,12 @@ fun AssignRuleDialog(
 // ================== 7. BLOG MANAGER UTILITY ==================
 @Composable
 fun BlogToolView(
-    blogPosts: List<BlogPost>,
+    blogPostsFlow: StateFlow<List<BlogPost>>,
     onCreatePost: (String, String, String?, Boolean) -> Unit,
     onEditPost: (Int, String, String, String?, Boolean) -> Unit,
     onDeletePost: (Int) -> Unit
 ) {
+    val blogPosts by blogPostsFlow.collectAsStateWithLifecycle()
     var searchQuery by remember { mutableStateOf("") }
     var showCreateDialog by remember { mutableStateOf(false) }
     var selectedPostForEdit by remember { mutableStateOf<BlogPost?>(null) }
@@ -2564,7 +2583,7 @@ fun BlogToolView(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
-                    items(filtered, key = { it.id }) { post ->
+                    items(filtered) { post ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = SlateSurface),
@@ -2731,10 +2750,11 @@ fun EditBlogPostDialog(post: BlogPost, onDismiss: () -> Unit, onEdit: (Int, Stri
 // ================== 8. LANDING CMS UTILITY ==================
 @Composable
 fun LandingCmsToolView(
-    settings: List<SiteSetting>,
+    settingsFlow: StateFlow<List<SiteSetting>>,
     onUpdateSettings: (Map<String, String>) -> Unit,
     onTestWebhook: () -> Unit
 ) {
+    val settings by settingsFlow.collectAsStateWithLifecycle()
     var selectedSettingForEdit by remember { mutableStateOf<SiteSetting?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -2769,7 +2789,7 @@ fun LandingCmsToolView(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 100.dp)
             ) {
-                items(settings, key = { it.key }) { setting ->
+                items(settings) { setting ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = SlateSurface),

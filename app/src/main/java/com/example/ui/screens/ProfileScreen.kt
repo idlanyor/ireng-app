@@ -15,6 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,12 +30,9 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.SessionConfig
 import com.example.ui.theme.*
 import java.text.NumberFormat
-
+import java.util.Locale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.IrengViewModel
-import java.util.Locale
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 
 @Composable
 fun ProfileScreen(
@@ -41,12 +40,14 @@ fun ProfileScreen(
     onLogout: () -> Unit
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
-    val lxcServers by viewModel.lxcServers.collectAsStateWithLifecycle()
-    val kvmServers by viewModel.kvmServers.collectAsStateWithLifecycle()
+    val lxcList by viewModel.lxcServers.collectAsStateWithLifecycle()
+    val kvmList by viewModel.kvmServers.collectAsStateWithLifecycle()
     val usersList by viewModel.users.collectAsStateWithLifecycle()
-    val lxcCount = lxcServers.size
-    val kvmCount = kvmServers.size
+
+    val lxcCount = lxcList.size
+    val kvmCount = kvmList.size
     val userCount = usersList.size
+
     val currencyFormatter = remember {
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
             maximumFractionDigits = 0

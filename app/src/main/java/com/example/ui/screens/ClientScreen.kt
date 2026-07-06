@@ -31,7 +31,7 @@ import com.example.data.model.*
 import com.example.ui.theme.*
 import java.text.NumberFormat
 import java.util.Locale
-
+import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.IrengViewModel
 
@@ -43,16 +43,7 @@ fun ClientScreen(
     val session by viewModel.session.collectAsStateWithLifecycle()
     val token = session?.token ?: ""
     val profile by viewModel.clientProfile.collectAsStateWithLifecycle()
-    val lxcServers by viewModel.clientLxcServers.collectAsStateWithLifecycle()
-    val kvmServers by viewModel.clientKvmServers.collectAsStateWithLifecycle()
-    val products by viewModel.clientProducts.collectAsStateWithLifecycle()
-    val tickets by viewModel.clientTickets.collectAsStateWithLifecycle()
-    val ticketDetail by viewModel.clientTicketDetail.collectAsStateWithLifecycle()
-    val apiTokens by viewModel.clientApiTokens.collectAsStateWithLifecycle()
-    val lxcNodes by viewModel.clientLxcNodes.collectAsStateWithLifecycle()
-    val newToken by viewModel.clientNewToken.collectAsStateWithLifecycle()
     val isLoading by viewModel.clientIsLoading.collectAsStateWithLifecycle()
-    val lookingGlassResult by viewModel.clientLookingGlassResult.collectAsStateWithLifecycle()
 
     val onRefresh: () -> Unit = { viewModel.refreshClientDataFromSession() }
     val onLxcPower: (Int, String) -> Unit = { id, act -> viewModel.clientLxcPowerAction(token, id, act) }
@@ -71,6 +62,7 @@ fun ClientScreen(
     val onRunLookingGlass: (String, String) -> Unit = { host, cmd -> viewModel.clientRunLookingGlass(token, host, cmd) }
     val onClearLookingGlass: () -> Unit = { viewModel.clientClearLookingGlass() }
     val onFetchNodes: () -> Unit = { viewModel.fetchClientLxcNodes(token) }
+
     var activeTab by remember { mutableStateOf(0) } // 0: Overview, 1: LXC, 2: KVM, 3: Tickets, 4: Products, 5: Tokens, 6: Tools
     var expandedLxcId by remember { mutableStateOf<Int?>(null) }
     var expandedKvmId by remember { mutableStateOf<Int?>(null) }
@@ -137,137 +129,140 @@ fun ClientScreen(
             }
         }
 
-                // Tab Row
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    val tabs = listOf(
-                        "Overview" to Icons.Outlined.Dashboard,
-                        "LXC" to Icons.Outlined.Dns,
-                        "KVM" to Icons.Outlined.DeveloperBoard,
-                        "Tickets" to Icons.Outlined.SupportAgent,
-                        "Products" to Icons.Outlined.ShoppingBag,
-                        "Tokens" to Icons.Outlined.VpnKey,
-                        "Tools" to Icons.Outlined.Build
-                    )
-                    tabs.forEachIndexed { index, (label, icon) ->
-                        val isSelected = activeTab == index
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) NeonCyan.copy(alpha = 0.15f) else SlateSurface)
-                                .border(1.dp, if (isSelected) NeonCyan else SlateBorder, RoundedCornerShape(10.dp))
-                                .clickable { activeTab = index }
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Icon(icon, contentDescription = null, tint = if (isSelected) NeonCyan else NeutralMuted, modifier = Modifier.size(14.dp))
-                                Text(
-                                    text = label,
-                                    color = if (isSelected) NeonCyan else NeutralMuted,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Tab Content
+        // Tab Row
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val tabs = listOf(
+                "Overview" to Icons.Outlined.Dashboard,
+                "LXC" to Icons.Outlined.Dns,
+                "KVM" to Icons.Outlined.DeveloperBoard,
+                "Tickets" to Icons.Outlined.SupportAgent,
+                "Products" to Icons.Outlined.ShoppingBag,
+                "Tokens" to Icons.Outlined.VpnKey,
+                "Tools" to Icons.Outlined.Build
+            )
+            tabs.forEachIndexed { index, (label, icon) ->
+                val isSelected = activeTab == index
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isSelected) NeonCyan.copy(alpha = 0.15f) else SlateSurface)
+                        .border(1.dp, if (isSelected) NeonCyan else SlateBorder, RoundedCornerShape(10.dp))
+                        .clickable { activeTab = index }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    when (activeTab) {
-                        0 -> ClientOverviewTab(
-                            profile = profile,
-                            lxcCount = lxcServers.size,
-                            kvmCount = kvmServers.size,
-                            ticketCount = tickets.size,
-                            tokenCount = apiTokens.size,
-                            currencyFormatter = currencyFormatter
-                        )
-                        1 -> ClientLxcTab(
-                            servers = lxcServers,
-                            expandedId = expandedLxcId,
-                            onToggleExpand = { expandedLxcId = if (expandedLxcId == it) null else it },
-                            onPower = { id, act -> onLxcPower(id, act) },
-                            onRenew = { onLxcRenew(it) },
-                            onRepairSsh = { onLxcRepairSsh(it) },
-                            currencyFormatter = currencyFormatter
-                        )
-                        2 -> ClientKvmTab(
-                            servers = kvmServers,
-                            expandedId = expandedKvmId,
-                            onToggleExpand = { expandedKvmId = if (expandedKvmId == it) null else it },
-                            onRenew = { onKvmRenew(it) },
-                            currencyFormatter = currencyFormatter
-                        )
-                        3 -> ClientTicketsTab(
-                            tickets = tickets,
-                            ticketDetail = ticketDetail,
-                            selectedTicketId = selectedTicketId,
-                            onSelectTicket = { id ->
-                                selectedTicketId = id
-                                onFetchTicketDetail(id)
-                            },
-                            onBack = { selectedTicketId = null },
-                            replyMessage = replyMessage,
-                            onReplyMessageChange = { replyMessage = it },
-                            onSendReply = {
-                                if (selectedTicketId != null) {
-                                    onReplyTicket(selectedTicketId!!, replyMessage)
-                                    replyMessage = ""
-                                }
-                            },
-                            onClose = { externalId -> onCloseTicket(externalId); selectedTicketId = null },
-                            onReopen = { externalId -> onReopenTicket(externalId); selectedTicketId = null }
-                        )
-                        4 -> ClientProductsTab(
-                            products = products,
-                            currencyFormatter = currencyFormatter,
-                            onCreateOrder = { prodId, months, coupon, node ->
-                                onCreateLxcOrder(prodId, months, coupon, node)
-                            }
-                        )
-                        5 -> ClientTokensTab(
-                            tokens = apiTokens,
-                            newToken = newToken,
-                            onClearNewToken = onClearNewToken,
-                            onCreateToken = { name -> onCreateApiToken(name) },
-                            onDeleteToken = { id -> onDeleteApiToken(id) }
-                        )
-                        6 -> ClientToolsTab(
-                            lookingGlassResult = lookingGlassResult,
-                            onRunLookingGlass = { host, cmd -> onRunLookingGlass(host, cmd) },
-                            onClearLookingGlass = onClearLookingGlass,
-                            onFetchNodes = onFetchNodes,
-                            nodes = lxcNodes
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(icon, contentDescription = null, tint = if (isSelected) NeonCyan else NeutralMuted, modifier = Modifier.size(14.dp))
+                        Text(
+                            text = label,
+                            color = if (isSelected) NeonCyan else NeutralMuted,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Tab Content
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+        ) {
+            when (activeTab) {
+                0 -> ClientOverviewTab(
+                    profileFlow = viewModel.clientProfile,
+                    lxcServersFlow = viewModel.clientLxcServers,
+                    kvmServersFlow = viewModel.clientKvmServers,
+                    ticketsFlow = viewModel.clientTickets,
+                    apiTokensFlow = viewModel.clientApiTokens,
+                    currencyFormatter = currencyFormatter
+                )
+                1 -> ClientLxcTab(
+                    serversFlow = viewModel.clientLxcServers,
+                    expandedId = expandedLxcId,
+                    onToggleExpand = { expandedLxcId = if (expandedLxcId == it) null else it },
+                    onPower = onLxcPower,
+                    onRenew = onLxcRenew,
+                    onRepairSsh = onLxcRepairSsh,
+                    currencyFormatter = currencyFormatter
+                )
+                2 -> ClientKvmTab(
+                    serversFlow = viewModel.clientKvmServers,
+                    expandedId = expandedKvmId,
+                    onToggleExpand = { expandedKvmId = if (expandedKvmId == it) null else it },
+                    onRenew = onKvmRenew,
+                    currencyFormatter = currencyFormatter
+                )
+                3 -> ClientTicketsTab(
+                    ticketsFlow = viewModel.clientTickets,
+                    ticketDetailFlow = viewModel.clientTicketDetail,
+                    selectedTicketId = selectedTicketId,
+                    onSelectTicket = onFetchTicketDetail,
+                    onBack = { selectedTicketId = null },
+                    replyMessage = replyMessage,
+                    onReplyMessageChange = { replyMessage = it },
+                    onSendReply = {
+                        if (selectedTicketId != null) {
+                            onReplyTicket(selectedTicketId!!, replyMessage)
+                            replyMessage = ""
+                        }
+                    },
+                    onClose = { externalId -> onCloseTicket(externalId); selectedTicketId = null },
+                    onReopen = { externalId -> onReopenTicket(externalId); selectedTicketId = null }
+                )
+                4 -> ClientProductsTab(
+                    productsFlow = viewModel.clientProducts,
+                    currencyFormatter = currencyFormatter,
+                    onCreateOrder = onCreateLxcOrder
+                )
+                5 -> ClientTokensTab(
+                    tokensFlow = viewModel.clientApiTokens,
+                    newTokenFlow = viewModel.clientNewToken,
+                    onClearNewToken = onClearNewToken,
+                    onCreateToken = onCreateApiToken,
+                    onDeleteToken = onDeleteApiToken
+                )
+                6 -> ClientToolsTab(
+                    lookingGlassResultFlow = viewModel.clientLookingGlassResult,
+                    onRunLookingGlass = onRunLookingGlass,
+                    onClearLookingGlass = onClearLookingGlass,
+                    onFetchNodes = onFetchNodes,
+                    nodesFlow = viewModel.clientLxcNodes
+                )
+            }
+        }
+    }
+}
+
 // ===================== OVERVIEW TAB =====================
 
 @Composable
 fun ClientOverviewTab(
-    profile: ClientProfile?,
-    lxcCount: Int,
-    kvmCount: Int,
-    ticketCount: Int,
-    tokenCount: Int,
+    profileFlow: StateFlow<ClientProfile?>,
+    lxcServersFlow: StateFlow<List<ClientLxcServer>>,
+    kvmServersFlow: StateFlow<List<ClientKvmServer>>,
+    ticketsFlow: StateFlow<List<ClientTicket>>,
+    apiTokensFlow: StateFlow<List<ClientApiToken>>,
     currencyFormatter: NumberFormat
 ) {
+    val profile by profileFlow.collectAsStateWithLifecycle()
+    val lxcServers by lxcServersFlow.collectAsStateWithLifecycle()
+    val kvmServers by kvmServersFlow.collectAsStateWithLifecycle()
+    val tickets by ticketsFlow.collectAsStateWithLifecycle()
+    val apiTokens by apiTokensFlow.collectAsStateWithLifecycle()
+
+    val currentProfile = profile
+
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 100.dp)
@@ -297,7 +292,7 @@ fun ClientOverviewTab(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = (profile?.name?.take(1) ?: "C").uppercase(),
+                            text = (currentProfile?.name?.take(1) ?: "C").uppercase(),
                             color = NeonCyan,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
@@ -305,10 +300,10 @@ fun ClientOverviewTab(
                     }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = profile?.name ?: "Client", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(text = profile?.email ?: "-", color = NeutralMuted, fontSize = 12.sp)
-                        if (profile?.whatsapp != null) {
-                            Text(text = "WA: ${profile.whatsapp}", color = NeutralMuted, fontSize = 11.sp)
+                        Text(text = currentProfile?.name ?: "Client", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(text = currentProfile?.email ?: "-", color = NeutralMuted, fontSize = 12.sp)
+                        if (currentProfile?.whatsapp != null) {
+                            Text(text = "WA: ${currentProfile.whatsapp}", color = NeutralMuted, fontSize = 11.sp)
                         }
                     }
                 }
@@ -332,7 +327,7 @@ fun ClientOverviewTab(
                         Text("ACCOUNT BALANCE", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = currencyFormatter.format(profile?.balance?.toDoubleOrNull() ?: 0.0),
+                            text = currencyFormatter.format(currentProfile?.balance?.toDoubleOrNull() ?: 0.0),
                             color = SuccessGreen,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -355,11 +350,11 @@ fun ClientOverviewTab(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 StatCard(
-                    icon = Icons.Default.Dns, title = "LXC", value = lxcCount.toString(),
+                    icon = Icons.Default.Dns, title = "LXC", value = lxcServers.size.toString(),
                     modifier = Modifier.weight(1f), accentColor = NeonCyan
                 )
                 StatCard(
-                    icon = Icons.Default.DeveloperBoard, title = "KVM", value = kvmCount.toString(),
+                    icon = Icons.Default.DeveloperBoard, title = "KVM", value = kvmServers.size.toString(),
                     modifier = Modifier.weight(1f), accentColor = NeonIndigo
                 )
             }
@@ -371,11 +366,11 @@ fun ClientOverviewTab(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 StatCard(
-                    icon = Icons.Default.SupportAgent, title = "Tickets", value = ticketCount.toString(),
+                    icon = Icons.Default.SupportAgent, title = "Tickets", value = tickets.size.toString(),
                     modifier = Modifier.weight(1f), accentColor = WarningOrange
                 )
                 StatCard(
-                    icon = Icons.Default.VpnKey, title = "API Tokens", value = tokenCount.toString(),
+                    icon = Icons.Default.VpnKey, title = "API Tokens", value = apiTokens.size.toString(),
                     modifier = Modifier.weight(1f), accentColor = StableCyan
                 )
             }
@@ -392,11 +387,11 @@ fun ClientOverviewTab(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("ACCOUNT DETAILS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
-                    ClientDetailRow(label = "Account ID", value = "#${profile?.id ?: "-"}")
-                    if (profile?.role != null) ClientDetailRow(label = "Role", value = profile.role.uppercase())
-                    if (profile?.googleId != null) ClientDetailRow(label = "Google Linked", value = "Yes", isHighlight = true)
-                    if (profile?.pteroEmail != null) ClientDetailRow(label = "Pterodactyl Email", value = profile.pteroEmail)
-                    if (profile?.createdAt != null) ClientDetailRow(label = "Member Since", value = profile.createdAt.take(10))
+                    ClientDetailRow(label = "Account ID", value = "#${currentProfile?.id ?: "-"}")
+                    if (currentProfile?.role != null) ClientDetailRow(label = "Role", value = currentProfile.role.uppercase())
+                    if (currentProfile?.googleId != null) ClientDetailRow(label = "Google Linked", value = "Yes", isHighlight = true)
+                    if (currentProfile?.pteroEmail != null) ClientDetailRow(label = "Pterodactyl Email", value = currentProfile.pteroEmail)
+                    if (currentProfile?.createdAt != null) ClientDetailRow(label = "Member Since", value = currentProfile.createdAt.take(10))
                 }
             }
         }
@@ -447,7 +442,7 @@ fun ClientDetailRow(label: String, value: String, isMonospace: Boolean = false, 
 
 @Composable
 fun ClientLxcTab(
-    servers: List<ClientLxcServer>,
+    serversFlow: StateFlow<List<ClientLxcServer>>,
     expandedId: Int?,
     onToggleExpand: (Int) -> Unit,
     onPower: (Int, String) -> Unit,
@@ -455,6 +450,8 @@ fun ClientLxcTab(
     onRepairSsh: (Int) -> Unit,
     currencyFormatter: NumberFormat
 ) {
+    val servers by serversFlow.collectAsStateWithLifecycle()
+
     if (servers.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -469,7 +466,9 @@ fun ClientLxcTab(
                 val isExpanded = expandedId == server.id
                 val isRunning = server.status == "running" || server.status == "active"
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable { onToggleExpand(server.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggleExpand(server.id) },
                     colors = CardDefaults.cardColors(containerColor = SlateSurface),
                     shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.dp, if (isExpanded) NeonCyan.copy(alpha = 0.5f) else SlateBorder)
@@ -479,17 +478,31 @@ fun ClientLxcTab(
                             Box(
                                 modifier = Modifier
                                     .size(10.dp)
-                                    .background(if (isRunning) SuccessGreen else if (server.status == "suspended") WarningOrange else DangerRed, CircleShape)
+                                    .background(
+                                        when (server.status) {
+                                            "running", "active" -> SuccessGreen
+                                            "stopped" -> DangerRed
+                                            "provisioning" -> WarningOrange
+                                            else -> NeutralMuted
+                                        }, CircleShape
+                                    )
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = server.hostname ?: "unnamed", color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text(text = "VMID: ${server.vmid} • Node: ${server.node ?: "-"}", color = NeutralMuted, fontSize = 11.sp)
+                                Text(
+                                    text = server.hostname ?: "LXC Server",
+                                    color = NeutralWhite,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(text = "Node: ${server.node ?: "-"} • VMID: ${server.vmid}", color = NeutralMuted, fontSize = 11.sp)
                             }
                             Box(
-                                modifier = Modifier.background(NeonCyan.copy(alpha = 0.12f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier
+                                    .background(NeonCyan.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
-                                Text(text = server.status?.uppercase() ?: "UNKNOWN", color = if (isRunning) SuccessGreen else DangerRed, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                Text("LXC", color = NeonCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -497,7 +510,7 @@ fun ClientLxcTab(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            SpecPill(icon = Icons.Default.DeveloperBoard, text = "${server.cpuLimit ?: 0} Core")
+                            SpecPill(icon = Icons.Default.DeveloperBoard, text = "${server.cpuLimit ?: 0} vCPU")
                             SpecPill(icon = Icons.Default.Memory, text = "${server.memoryLimit ?: 0} MB")
                             SpecPill(icon = Icons.Default.Storage, text = "${server.diskLimit ?: 0} GB")
                         }
@@ -505,7 +518,13 @@ fun ClientLxcTab(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Lan, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = server.ipAddress ?: "No IP", color = NeutralWhite, fontSize = 12.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "${server.ipAddress ?: "-"}:${server.sshPort ?: "-"}",
+                                color = NeutralWhite,
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
 
                         AnimatedVisibility(
@@ -515,73 +534,73 @@ fun ClientLxcTab(
                         ) {
                             Column {
                                 HorizontalDivider(color = SlateBorder, modifier = Modifier.padding(vertical = 10.dp))
-                                Text("MANAGEMENT ACTIONS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 10.dp))
-
+                                Text("LXC ACTIONS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 10.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Button(
-                                        onClick = { onPower(server.id, if (isRunning) "stop" else "start") },
-                                        modifier = Modifier.weight(1f).height(36.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = if (isRunning) DangerRed.copy(alpha = 0.15f) else SuccessGreen.copy(alpha = 0.15f)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = PaddingValues(0.dp)
-                                    ) {
-                                        Icon(if (isRunning) Icons.Default.PowerSettingsNew else Icons.Default.PlayArrow, contentDescription = null, tint = if (isRunning) DangerRed else SuccessGreen, modifier = Modifier.size(14.dp))
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(if (isRunning) "Stop" else "Start", color = if (isRunning) DangerRed else SuccessGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    if (isRunning) {
+                                        Button(
+                                            onClick = { onPower(server.id, "stop") },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(36.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = DangerRed.copy(alpha = 0.15f)),
+                                            shape = RoundedCornerShape(8.dp)
+                                        ) {
+                                            Icon(Icons.Default.Stop, contentDescription = null, tint = DangerRed, modifier = Modifier.size(14.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text("Stop", color = DangerRed, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    } else {
+                                        Button(
+                                            onClick = { onPower(server.id, "start") },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(36.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen.copy(alpha = 0.15f)),
+                                            shape = RoundedCornerShape(8.dp)
+                                        ) {
+                                            Icon(Icons.Default.PlayArrow, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(14.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text("Start", color = SuccessGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        }
                                     }
-                                    Button(
-                                        onClick = { onRenew(server.id) },
-                                        modifier = Modifier.weight(1f).height(36.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen.copy(alpha = 0.12f)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = PaddingValues(0.dp)
-                                    ) {
-                                        Icon(Icons.Default.Receipt, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(13.dp))
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Renew", color = SuccessGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                    }
+
                                     Button(
                                         onClick = { onRepairSsh(server.id) },
-                                        modifier = Modifier.weight(1f).height(36.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = WarningOrange.copy(alpha = 0.12f)),
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = PaddingValues(0.dp)
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(36.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = StableCyan.copy(alpha = 0.15f)),
+                                        shape = RoundedCornerShape(8.dp)
                                     ) {
-                                        Icon(Icons.Default.Build, contentDescription = null, tint = WarningOrange, modifier = Modifier.size(13.dp))
+                                        Icon(Icons.Default.Build, contentDescription = null, tint = StableCyan, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("SSH Fix", color = WarningOrange, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text("SSH Repair", color = StableCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
-
-                                if (server.portForwards?.isNotEmpty() == true) {
-                                    Spacer(modifier = Modifier.height(10.dp))
-                                    Text("PORT FORWARDS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
-                                    server.portForwards.forEach { pf ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().background(SlateSurfaceElevated, RoundedCornerShape(6.dp)).padding(8.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(Icons.Default.Lan, contentDescription = null, tint = StableCyan, modifier = Modifier.size(12.dp))
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(text = "${pf.protocol.uppercase()} :${pf.externalPort} -> :${pf.internalPort}", color = NeutralWhite, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                                        }
-                                    }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Button(
+                                    onClick = { onRenew(server.id) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(36.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen.copy(alpha = 0.15f)),
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Icon(Icons.Default.Receipt, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Created Invoice Renewal", color = SuccessGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 }
-                                if (server.domains?.isNotEmpty() == true) {
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    server.domains.forEach { d ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().background(SlateSurfaceElevated, RoundedCornerShape(6.dp)).padding(8.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(Icons.Default.Language, contentDescription = null, tint = NeonIndigo, modifier = Modifier.size(12.dp))
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(text = d.domain, color = NeutralWhite, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
-                                        }
-                                    }
+                                if (server.dueDate != null) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = "Due Date: ${server.dueDate.take(10)}",
+                                        color = WarningOrange,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
                                 }
                             }
                         }
@@ -592,16 +611,32 @@ fun ClientLxcTab(
     }
 }
 
+@Composable
+private fun SpecPill(icon: ImageVector, text: String) {
+    Row(
+        modifier = Modifier
+            .background(SlateSurfaceElevated, RoundedCornerShape(6.dp))
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(12.dp))
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(text = text, color = NeutralWhite, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
 // ===================== KVM TAB =====================
 
 @Composable
 fun ClientKvmTab(
-    servers: List<ClientKvmServer>,
+    serversFlow: StateFlow<List<ClientKvmServer>>,
     expandedId: Int?,
     onToggleExpand: (Int) -> Unit,
     onRenew: (Int) -> Unit,
     currencyFormatter: NumberFormat
 ) {
+    val servers by serversFlow.collectAsStateWithLifecycle()
+
     if (servers.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -616,7 +651,9 @@ fun ClientKvmTab(
                 val isExpanded = expandedId == server.id
                 val isActive = server.status == "active"
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable { onToggleExpand(server.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggleExpand(server.id) },
                     colors = CardDefaults.cardColors(containerColor = SlateSurface),
                     shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.dp, if (isExpanded) NeonIndigo.copy(alpha = 0.5f) else SlateBorder)
@@ -679,23 +716,6 @@ fun ClientKvmTab(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text("Renew Server", color = SuccessGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
-                                if (server.latestInvoice != null) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    val inv = server.latestInvoice
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().background(SlateSurfaceElevated, RoundedCornerShape(8.dp)).padding(10.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column {
-                                            Text(text = inv.externalId, color = StableCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                                            Text(text = "Status: ${inv.status.uppercase()}", color = if (inv.status == "paid") SuccessGreen else WarningOrange, fontSize = 9.sp)
-                                        }
-                                        if (inv.amount != null) {
-                                            Text(text = currencyFormatter.format(inv.amount), color = NeutralWhite, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
                             }
                         }
                     }
@@ -709,8 +729,8 @@ fun ClientKvmTab(
 
 @Composable
 fun ClientTicketsTab(
-    tickets: List<ClientTicket>,
-    ticketDetail: ClientTicketDetail?,
+    ticketsFlow: StateFlow<List<ClientTicket>>,
+    ticketDetailFlow: StateFlow<ClientTicketDetail?>,
     selectedTicketId: String?,
     onSelectTicket: (String) -> Unit,
     onBack: () -> Unit,
@@ -720,6 +740,9 @@ fun ClientTicketsTab(
     onClose: (String) -> Unit,
     onReopen: (String) -> Unit
 ) {
+    val tickets by ticketsFlow.collectAsStateWithLifecycle()
+    val ticketDetail by ticketDetailFlow.collectAsStateWithLifecycle()
+
     if (selectedTicketId == null) {
         // Ticket list
         if (tickets.isEmpty()) {
@@ -752,13 +775,15 @@ fun ClientTicketsTab(
                                         Box(modifier = Modifier.size(6.dp).background(DangerRed, CircleShape))
                                     }
                                     Box(
-                                        modifier = Modifier.background(
-                                            when {
-                                                isClosed -> SlateBorder
-                                                ticket.status == "open" -> DangerRed.copy(alpha = 0.15f)
-                                                else -> SuccessGreen.copy(alpha = 0.15f)
-                                            }, RoundedCornerShape(4.dp)
-                                        ).padding(horizontal = 6.dp, vertical = 2.dp)
+                                        modifier = Modifier
+                                            .background(
+                                                when {
+                                                    isClosed -> SlateBorder
+                                                    ticket.status == "open" -> DangerRed.copy(alpha = 0.15f)
+                                                    else -> SuccessGreen.copy(alpha = 0.15f)
+                                                }, RoundedCornerShape(4.dp)
+                                            )
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = ticket.status.uppercase(),
@@ -781,7 +806,8 @@ fun ClientTicketsTab(
         }
     } else {
         // Ticket detail / chat view
-        if (ticketDetail != null) {
+        val detail = ticketDetail
+        if (detail != null) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().background(SlateSurface, RoundedCornerShape(12.dp)).padding(10.dp),
@@ -791,13 +817,13 @@ fun ClientTicketsTab(
                     IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = NeutralWhite)
                     }
-                    Text(text = ticketDetail.externalId, color = StableCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                    if (ticketDetail.status != "closed") {
-                        TextButton(onClick = { onClose(ticketDetail.externalId) }) {
+                    Text(text = detail.externalId, color = StableCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                    if (detail.status != "closed") {
+                        TextButton(onClick = { onClose(detail.externalId) }) {
                             Text("CLOSE", color = DangerRed, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     } else {
-                        TextButton(onClick = { onReopen(ticketDetail.externalId) }) {
+                        TextButton(onClick = { onReopen(detail.externalId) }) {
                             Text("REOPEN", color = SuccessGreen, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -811,78 +837,98 @@ fun ClientTicketsTab(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = SlateSurfaceElevated),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, SlateBorder)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text("SUBJECT", color = NeutralMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                                Text(ticketDetail.subject, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = "Subject: ${detail.subject}",
+                                    color = NeutralWhite,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text("${ticketDetail.category.uppercase()} • ${ticketDetail.priority.uppercase()}", color = WarningOrange, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = "Opened at: ${detail.createdAt?.take(19)?.replace("T", " ") ?: ""}",
+                                    color = NeutralMuted,
+                                    fontSize = 9.sp
+                                )
                             }
                         }
                     }
-                    items(ticketDetail.replies, key = { it.id }) { reply ->
-                        val isFromClient = reply.userId == ticketDetail.id
+                    items(detail.replies, key = { it.id }) { reply ->
+                        val isFromClient = reply.user?.role == "client"
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = if (isFromClient) Arrangement.Start else Arrangement.End
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                            horizontalArrangement = if (isFromClient) Arrangement.End else Arrangement.Start
                         ) {
                             Card(
                                 modifier = Modifier.fillMaxWidth(0.85f),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (isFromClient) SlateSurface else NeonIndigo.copy(alpha = 0.12f)
+                                    containerColor = if (isFromClient) NeonCyan.copy(alpha = 0.08f) else SlateSurface
                                 ),
-                                border = BorderStroke(1.dp, if (isFromClient) SlateBorder else NeonIndigo.copy(alpha = 0.3f)),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, if (isFromClient) NeonCyan.copy(alpha = 0.25f) else SlateBorder)
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
-                                        text = reply.user?.name ?: if (isFromClient) "Client" else "Admin Support",
-                                        color = if (isFromClient) StableCyan else NeonIndigo,
+                                        text = if (isFromClient) "You" else reply.user?.name ?: "Support Agent",
+                                        color = if (isFromClient) NeonCyan else StableCyan,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Text(text = reply.message, color = NeutralWhite, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-                                    if (reply.createdAt != null) {
-                                        Text(text = reply.createdAt, color = NeutralMuted, fontSize = 8.sp, modifier = Modifier.padding(top = 4.dp))
-                                    }
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(text = reply.message, color = NeutralWhite, fontSize = 12.sp)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = reply.createdAt?.take(19)?.replace("T", " ") ?: "",
+                                        color = NeutralMuted,
+                                        fontSize = 8.sp,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        textAlign = TextAlign.End
+                                    )
                                 }
                             }
                         }
                     }
                 }
 
-                // Reply Input
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = replyMessage,
-                        onValueChange = onReplyMessageChange,
-                        placeholder = { Text("Write reply...", color = NeutralMuted, fontSize = 13.sp) },
-                        modifier = Modifier.weight(1f),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite,
-                            focusedBorderColor = NeonCyan, unfocusedBorderColor = SlateBorder,
-                            focusedContainerColor = SlateSurface, unfocusedContainerColor = SlateSurface
-                        ),
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    IconButton(
-                        onClick = onSendReply,
-                        modifier = Modifier.size(44.dp).background(NeonCyan, CircleShape),
-                        enabled = replyMessage.isNotBlank()
+                if (detail.status != "closed") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Send, contentDescription = "Send", tint = SlateBackground)
+                        OutlinedTextField(
+                            value = replyMessage,
+                            onValueChange = onReplyMessageChange,
+                            placeholder = { Text("Reply Message...", color = NeutralMuted) },
+                            modifier = Modifier.weight(1f),
+                            maxLines = 3,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = NeutralWhite,
+                                unfocusedTextColor = NeutralWhite,
+                                focusedBorderColor = NeonCyan,
+                                unfocusedBorderColor = SlateBorder,
+                                focusedContainerColor = SlateSurface,
+                                unfocusedContainerColor = SlateSurface
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            onClick = onSendReply,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(NeonCyan, CircleShape),
+                            enabled = replyMessage.isNotBlank()
+                        ) {
+                            Icon(Icons.Default.Send, contentDescription = "Send", tint = SlateBackground)
+                        }
                     }
                 }
-            }
-        } else {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = NeonCyan)
             }
         }
     }
@@ -892,13 +938,16 @@ fun ClientTicketsTab(
 
 @Composable
 fun ClientProductsTab(
-    products: List<ClientProduct>,
+    productsFlow: StateFlow<List<ClientProduct>>,
     currencyFormatter: NumberFormat,
     onCreateOrder: (Int, Int, String?, String?) -> Unit
 ) {
+    val products by productsFlow.collectAsStateWithLifecycle()
     var showOrderDialog by remember { mutableStateOf(false) }
     var selectedProduct by remember { mutableStateOf<ClientProduct?>(null) }
     var orderMonths by remember { mutableStateOf(1) }
+    var orderCoupon by remember { mutableStateOf("") }
+    var orderNode by remember { mutableStateOf("") }
 
     if (products.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -938,8 +987,7 @@ fun ClientProductsTab(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = product.name, color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text(text = "Category: ${product.category.uppercase()}", color = NeutralMuted, fontSize = 10.sp)
+                                textNamePill(product.name, product.category ?: "")
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(text = currencyFormatter.format(price), color = SuccessGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
@@ -963,6 +1011,8 @@ fun ClientProductsTab(
                             onClick = {
                                 selectedProduct = product
                                 orderMonths = 1
+                                orderCoupon = ""
+                                orderNode = ""
                                 showOrderDialog = true
                             },
                             modifier = Modifier.fillMaxWidth().height(40.dp),
@@ -1004,24 +1054,29 @@ fun ClientProductsTab(
                             }
                         }
                     }
-                    val price = selectedProduct!!.price?.toDoubleOrNull() ?: 0.0
-                    Text(
-                        text = "Total: ${currencyFormatter.format(price * orderMonths)}",
-                        color = SuccessGreen,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold
+                    OutlinedTextField(
+                        value = orderCoupon,
+                        onValueChange = { orderCoupon = it },
+                        label = { Text("Promo Coupon (Optional)") },
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan)
+                    )
+                    OutlinedTextField(
+                        value = orderNode,
+                        onValueChange = { orderNode = it },
+                        label = { Text("Preferred Node (Optional)") },
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan)
                     )
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        onCreateOrder(selectedProduct!!.id, orderMonths, null, null)
+                        onCreateOrder(selectedProduct!!.id, orderMonths, orderCoupon.ifBlank { null }, orderNode.ifBlank { null })
                         showOrderDialog = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
                 ) {
-                    Text("PLACE ORDER", color = SlateBackground, fontWeight = FontWeight.Bold)
+                    Text("ORDER", color = SlateBackground, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = { TextButton(onClick = { showOrderDialog = false }) { Text("CANCEL", color = NeutralMuted) } },
@@ -1030,67 +1085,90 @@ fun ClientProductsTab(
     }
 }
 
-// ===================== API TOKENS TAB =====================
+@Composable
+fun textNamePill(name: String, category: String) {
+    Text(text = name, color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+}
+
+// ===================== TOKENS TAB =====================
 
 @Composable
 fun ClientTokensTab(
-    tokens: List<ClientApiToken>,
-    newToken: String?,
+    tokensFlow: StateFlow<List<ClientApiToken>>,
+    newTokenFlow: StateFlow<String?>,
     onClearNewToken: () -> Unit,
     onCreateToken: (String) -> Unit,
     onDeleteToken: (Int) -> Unit
 ) {
+    val tokens by tokensFlow.collectAsStateWithLifecycle()
+    val newToken by newTokenFlow.collectAsStateWithLifecycle()
+
     var showCreateDialog by remember { mutableStateOf(false) }
     var tokenName by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // New token banner
-        if (newToken != null) {
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                colors = CardDefaults.cardColors(containerColor = SuccessGreen.copy(alpha = 0.12f)),
-                border = BorderStroke(1.dp, SuccessGreen)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+    val currentToken = newToken
+    if (currentToken != null) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+            colors = CardDefaults.cardColors(containerColor = SuccessGreen.copy(alpha = 0.1f)),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, SuccessGreen)
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text("TOKEN CREATED SUCCESSFULLY!", color = SuccessGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Copy it now. It won't be shown again:", color = NeutralWhite, fontSize = 10.sp)
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(SlateBackground, RoundedCornerShape(6.dp))
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = currentToken, color = NeonCyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                    IconButton(
+                        onClick = {
+                            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            val clip = android.content.ClipData.newPlainText("Ireng Token", currentToken)
+                            clipboard.setPrimaryClip(clip)
+                            Toast.makeText(context, "Copied token", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.size(28.dp)
                     ) {
-                        Text("NEW TOKEN CREATED", color = SuccessGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        IconButton(onClick = onClearNewToken, modifier = Modifier.size(24.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = NeutralMuted, modifier = Modifier.size(14.dp))
-                        }
+                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = StableCyan, modifier = Modifier.size(16.dp))
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = newToken,
-                        color = NeonCyan,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text("Save this token now — it won't be shown again.", color = DangerRed, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                TextButton(onClick = onClearNewToken) {
+                    Text("DISMISS", color = NeutralMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
+    }
 
+    Column(modifier = Modifier.fillMaxSize()) {
         Button(
             onClick = { showCreateDialog = true },
-            modifier = Modifier.fillMaxWidth().height(42.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(40.dp),
             colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
             shape = RoundedCornerShape(10.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, tint = SlateBackground)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("CREATE API TOKEN", color = SlateBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Icon(Icons.Default.Add, contentDescription = null, tint = SlateBackground, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("GENERATE NEW TOKEN", color = SlateBackground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
         if (tokens.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No API tokens.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No active API tokens found.", color = NeutralMuted, fontSize = 13.sp)
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
@@ -1102,23 +1180,22 @@ fun ClientTokensTab(
                         border = BorderStroke(1.dp, SlateBorder)
                     ) {
                         Row(
-                            modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            modifier = Modifier
+                                .padding(12.dp)
+                                .fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(text = token.name, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 Text(
-                                    text = if (token.lastUsedAt != null) "Last used: ${token.lastUsedAt}" else "Never used",
+                                    text = "Created: ${token.createdAt?.take(19)?.replace("T", " ") ?: "-"}",
                                     color = NeutralMuted,
-                                    fontSize = 10.sp
+                                    fontSize = 9.sp
                                 )
                             }
-                            IconButton(
-                                onClick = { onDeleteToken(token.id) },
-                                modifier = Modifier.size(32.dp).background(DangerRed.copy(alpha = 0.12f), CircleShape)
-                            ) {
-                                Icon(Icons.Default.Delete, contentDescription = "Revoke", tint = DangerRed, modifier = Modifier.size(14.dp))
+                            IconButton(onClick = { onDeleteToken(token.id) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Revoke", tint = DangerRed)
                             }
                         }
                     }
@@ -1161,12 +1238,15 @@ fun ClientTokensTab(
 
 @Composable
 fun ClientToolsTab(
-    lookingGlassResult: String?,
+    lookingGlassResultFlow: StateFlow<String?>,
     onRunLookingGlass: (String, String) -> Unit,
     onClearLookingGlass: () -> Unit,
     onFetchNodes: () -> Unit,
-    nodes: List<ClientNode>
+    nodesFlow: StateFlow<List<ClientNode>>
 ) {
+    val lookingGlassResult by lookingGlassResultFlow.collectAsStateWithLifecycle()
+    val nodes by nodesFlow.collectAsStateWithLifecycle()
+
     var toolTab by remember { mutableStateOf(0) } // 0: Looking Glass, 1: Nodes
     var host by remember { mutableStateOf("") }
     var selectedCommand by remember { mutableStateOf("ping") }
@@ -1261,7 +1341,7 @@ fun ClientToolsTab(
                                     }
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
-                                        text = lookingGlassResult,
+                                        text = lookingGlassResult!!,
                                         color = NeonCyan,
                                         fontSize = 10.sp,
                                         fontFamily = FontFamily.Monospace

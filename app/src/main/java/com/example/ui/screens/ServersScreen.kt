@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.*
 import com.example.ui.theme.*
-
+import kotlinx.coroutines.flow.StateFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.IrengViewModel
 
@@ -35,20 +35,28 @@ fun ServersScreen(
     val lxcList by viewModel.lxcServers.collectAsStateWithLifecycle()
     val kvmList by viewModel.kvmServers.collectAsStateWithLifecycle()
     val usersList by viewModel.users.collectAsStateWithLifecycle()
+
     val onPowerAction: (Int, String) -> Unit = { id, act -> viewModel.triggerLxcPower(id, act) }
     val onRepairSsh: (Int) -> Unit = { id -> viewModel.repairLxcSsh(id) }
     val onRenewLxc: (Int) -> Unit = { id -> viewModel.renewLxc(id) }
     val onDeleteLxc: (Int) -> Unit = { id -> viewModel.deleteLxc(id) }
     val onSyncProxmox: () -> Unit = { viewModel.syncLxcFromProxmox() }
-    val onCreateLxc: (String, String, Int, Int, Int, Int) -> Unit = { hostname, node, uId, ram, cpu, disk -> viewModel.createLxc(hostname, node, uId, ram, cpu, disk) }
-    val onAttachLxc: (Int, Int, String, String, Int) -> Unit = { uId, vmid, node, rootPass, sshPort -> viewModel.attachExistingLxc(uId, vmid, node, rootPass, sshPort, null, null, null, null, null, null, null, null, null) }
+    val onCreateLxc: (String, String, Int, Int, Int, Int) -> Unit = { hostname, node, uId, ram, cpu, disk ->
+        viewModel.createLxc(hostname, node, uId, ram, cpu, disk)
+    }
+    val onAttachLxc: (Int, Int, String, String, Int) -> Unit = { uId, vmid, node, rootPass, sshPort ->
+        viewModel.attachExistingLxc(uId, vmid, node, rootPass, sshPort, null, null, null, null, null, null, null, null, null)
+    }
     val onMigrateLxc: (Int, String) -> Unit = { id, targetNode -> viewModel.migrateLxc(id, targetNode, online = true, targetStorage = null) }
     val onSetDueDateLxc: (Int, String) -> Unit = { id, dateStr -> viewModel.setLxcDueDate(id, dateStr) }
     val onRenewKvm: (Int) -> Unit = { id -> viewModel.renewKvm(id) }
     val onRenewKvmFromBalance: (Int) -> Unit = { id -> viewModel.renewKvmFromBalance(id) }
     val onDeleteKvm: (Int) -> Unit = { id -> viewModel.deleteKvm(id) }
-    val onCreateKvm: (String, String, String, Int, String, String, Int) -> Unit = { hostname, plan, ram, cpu, disk, ip, uId -> viewModel.createKvm(hostname, plan, ram, cpu, disk, ip, uId) }
+    val onCreateKvm: (String, String, String, Int, String, String, Int) -> Unit = { hostname, plan, ram, cpu, disk, ip, uId ->
+        viewModel.createKvm(hostname, plan, ram, cpu, disk, ip, uId)
+    }
     val onUpdateKvm: (Int, Map<String, Any>) -> Unit = { id, request -> viewModel.updateKvm(id, request) }
+
     var filterTab by remember { mutableStateOf(0) } // 0: All, 1: LXC, 2: KVM
     var searchQuery by remember { mutableStateOf("") }
     var expandedServerId by remember { mutableStateOf<Int?>(null) }
@@ -173,7 +181,7 @@ fun ServersScreen(
                     contentPadding = PaddingValues(bottom = 100.dp)
                 ) {
                     // LXC items
-                    items(filteredLxc, key = { it.id }) { server ->
+                    items(filteredLxc) { server ->
                         LxcServerCard(
                             server = server,
                             isExpanded = expandedServerId == server.id,
@@ -196,7 +204,7 @@ fun ServersScreen(
                     }
 
                     // KVM items
-                    items(filteredKvm, key = { it.id }) { server ->
+                    items(filteredKvm) { server ->
                         KvmServerCard(
                             server = server,
                             isExpanded = expandedKvmId == server.id,
@@ -793,7 +801,7 @@ fun KvmServerCard(
 }
 
 @Composable
-fun SpecPill(icon: ImageVector, text: String) {
+private fun SpecPill(icon: ImageVector, text: String) {
     Row(
         modifier = Modifier
             .background(SlateSurfaceElevated, RoundedCornerShape(6.dp))
