@@ -84,7 +84,7 @@ fun DashboardScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(SlateBackground)
+            .background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 16.dp, bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -97,8 +97,8 @@ fun DashboardScreen(
                         .fillMaxWidth()
                         .height(3.dp)
                         .clip(RoundedCornerShape(1.5.dp)),
-                    color = NeonCyan,
-                    trackColor = SlateBorder
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outline
                 )
             }
         }
@@ -184,9 +184,9 @@ fun AdminProfileBar(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier
@@ -202,18 +202,18 @@ fun AdminProfileBar(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .border(1.5.dp, NeonCyan, CircleShape),
+                        .border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape),
                     contentScale = ContentScale.Crop
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .background(NeonIndigo.copy(alpha = 0.2f), CircleShape)
-                        .border(1.5.dp, NeonIndigo, CircleShape),
+                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f), CircleShape)
+                        .border(1.5.dp, MaterialTheme.colorScheme.tertiary, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Person, contentDescription = "Profile", tint = NeonIndigo)
+                    Icon(Icons.Default.Person, contentDescription = "Profile", tint = MaterialTheme.colorScheme.tertiary)
                 }
             }
 
@@ -222,13 +222,13 @@ fun AdminProfileBar(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = session?.adminName ?: "Ireng Admin",
-                    color = NeutralWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = session?.adminEmail ?: "admin@ireng.uk",
-                    color = NeutralMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -256,21 +256,21 @@ fun AdminProfileBar(
             // Quick actions
             IconButton(onClick = onRefresh) {
                 if (isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = NeonCyan, strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
                 } else {
-                    Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = StableCyan)
+                    Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.secondary)
                 }
             }
 
             var showSettingsMenu by remember { mutableStateOf(false) }
             Box {
                 IconButton(onClick = { showSettingsMenu = true }) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = NeutralMuted)
+                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 DropdownMenu(
                     expanded = showSettingsMenu,
                     onDismissRequest = { showSettingsMenu = false },
-                    modifier = Modifier.background(SlateSurfaceElevated)
+                    modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                     DropdownMenuItem(
                         text = {
@@ -322,7 +322,7 @@ fun StatsMatrixSection(
                     title = "Active LXC",
                     value = (stats?.activeLxc ?: 0).toString(),
                     icon = Icons.Default.Layers,
-                    accentColor = NeonCyan
+                    accentColor = MaterialTheme.colorScheme.primary
                 )
             }
             Box(modifier = Modifier.weight(1f)) {
@@ -330,7 +330,7 @@ fun StatsMatrixSection(
                     title = "Active KVM",
                     value = (stats?.activeKvm ?: 0).toString(),
                     icon = Icons.Default.DeveloperBoard,
-                    accentColor = NeonIndigo
+                    accentColor = MaterialTheme.colorScheme.tertiary
                 )
             }
         }
@@ -344,7 +344,7 @@ fun StatsMatrixSection(
                     title = "App Servers",
                     value = (stats?.activeAppserver ?: stats?.activePtero ?: 0).toString(),
                     icon = Icons.Default.Apps,
-                    accentColor = StableCyan
+                    accentColor = MaterialTheme.colorScheme.secondary
                 )
             }
             Box(modifier = Modifier.weight(1f)) {
@@ -352,7 +352,7 @@ fun StatsMatrixSection(
                     title = "Client Users",
                     value = (stats?.totalUsers ?: 0).toString(),
                     icon = Icons.Default.Group,
-                    accentColor = NeutralWhite
+                    accentColor = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -366,7 +366,7 @@ fun QuickActionsSection(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             text = "QUICK UTILITIES",
-            color = NeutralWhite,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.2.sp
@@ -422,9 +422,9 @@ fun QuickActionButton(
 ) {
     Card(
         modifier = modifier.clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(
             modifier = Modifier
@@ -449,7 +449,7 @@ fun QuickActionButton(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = label,
-                color = NeutralMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp
@@ -624,9 +624,9 @@ fun StatCardSmall(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -636,7 +636,7 @@ fun StatCardSmall(
             ) {
                 Text(
                     text = title.uppercase(),
-                    color = NeutralMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
@@ -653,7 +653,7 @@ fun StatCardSmall(
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = value,
-                color = NeutralWhite,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace
@@ -671,16 +671,16 @@ fun ChartsSection(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             // Header Tabs selector
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateSurfaceElevated, RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
                     .padding(3.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
@@ -691,14 +691,14 @@ fun ChartsSection(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (isSelected) SlateBorder else Color.Transparent)
+                            .background(if (isSelected) MaterialTheme.colorScheme.outline else Color.Transparent)
                             .clickable { selectedChartTab = index }
                             .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = label,
-                            color = if (isSelected) NeonCyan else NeutralMuted,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -716,7 +716,7 @@ fun ChartsSection(
                     if (revData != null && revData.data.isNotEmpty()) {
                         Text(
                             text = "REVENUE BY HOSTING SERVICE",
-                            color = NeutralMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
@@ -731,7 +731,7 @@ fun ChartsSection(
                     if (growthData != null && growthData.data.isNotEmpty()) {
                         Text(
                             text = "CUMULATIVE USER REGISTRATION TREND",
-                            color = NeutralMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
@@ -746,7 +746,7 @@ fun ChartsSection(
                     if (distData != null && distData.data.isNotEmpty()) {
                         Text(
                             text = "PROXMOX SERVERS GEOGRAPHIC REGIONS",
-                            color = NeutralMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
@@ -779,10 +779,10 @@ fun RevenueBarChart(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = label, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(text = label, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     Text(
                         text = currencyFormatter.format(value),
-                        color = StableCyan,
+                        color = MaterialTheme.colorScheme.secondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace
@@ -794,7 +794,7 @@ fun RevenueBarChart(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(10.dp)
-                        .background(SlateSurfaceElevated, RoundedCornerShape(5.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(5.dp))
                 ) {
                     Box(
                         modifier = Modifier
@@ -802,7 +802,7 @@ fun RevenueBarChart(
                             .fillMaxWidth(progress)
                             .background(
                                 Brush.linearGradient(
-                                    colors = listOf(NeonCyan, NeonIndigo)
+                                    colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)
                                 ),
                                 shape = RoundedCornerShape(5.dp)
                             )
@@ -821,6 +821,12 @@ fun UserGrowthLineChart(
     val maxVal = remember(data) { data.maxOrNull() ?: 1.0 }
     val minVal = remember(data) { data.minOrNull() ?: 0.0 }
     val range = (maxVal - minVal).coerceAtLeast(1.0)
+
+    // Capture colors before Canvas block
+    val outlineColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryAlphaColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+    val surfaceColor = MaterialTheme.colorScheme.surface
 
     Box(
         modifier = Modifier
@@ -842,7 +848,7 @@ fun UserGrowthLineChart(
             for (i in 0 until data.size) {
                 val x = i * spacing
                 drawLine(
-                    color = SlateGridLine,
+                    color = outlineColor,
                     start = Offset(x, 0f),
                     end = Offset(x, height),
                     strokeWidth = 1f
@@ -878,25 +884,25 @@ fun UserGrowthLineChart(
             drawPath(
                 path = fillPath,
                 brush = Brush.verticalGradient(
-                    colors = listOf(NeonCyan.copy(alpha = 0.25f), Color.Transparent)
+                    colors = listOf(primaryAlphaColor, Color.Transparent)
                 )
             )
 
             drawPath(
                 path = path,
-                color = NeonCyan,
+                color = primaryColor,
                 style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
             )
 
             // Draw anchor dots on points
             points.forEach { point ->
                 drawCircle(
-                    color = SlateSurface,
+                    color = surfaceColor,
                     radius = 5.dp.toPx(),
                     center = point
                 )
                 drawCircle(
-                    color = NeonCyan,
+                    color = primaryColor,
                     radius = 3.dp.toPx(),
                     center = point
                 )
@@ -912,7 +918,7 @@ fun UserGrowthLineChart(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         labels.forEach { label ->
-            Text(text = label, color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -923,7 +929,7 @@ fun RegionsDonutChart(
     data: List<Double>
 ) {
     val total = remember(data) { data.sum().coerceAtLeast(1.0) }
-    val colors = listOf(NeonCyan, NeonIndigo, StableCyan, WarningOrange, SuccessGreen)
+    val colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.secondary, WarningOrange, SuccessGreen)
 
     Row(
         modifier = Modifier
@@ -958,8 +964,8 @@ fun RegionsDonutChart(
 
             // Donut center display
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(text = total.toInt().toString(), color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                Text(text = "SERVERS", color = NeutralMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                Text(text = total.toInt().toString(), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(text = "SERVERS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -984,7 +990,7 @@ fun RegionsDonutChart(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "$label ($percent%)",
-                        color = NeutralWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -1005,13 +1011,13 @@ fun SectionTitle(title: String, icon: ImageVector) {
         Icon(
             icon,
             contentDescription = title,
-            tint = StableCyan,
+            tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title,
-            color = NeutralWhite,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.5.sp
@@ -1023,9 +1029,9 @@ fun SectionTitle(title: String, icon: ImageVector) {
 fun EmptyStateCard(msg: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Box(
             modifier = Modifier
@@ -1033,7 +1039,7 @@ fun EmptyStateCard(msg: String) {
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = msg, color = NeutralMuted, fontSize = 12.sp)
+            Text(text = msg, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
     }
 }
@@ -1044,9 +1050,9 @@ fun NodeStatusCard(node: DashboardNode) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -1074,7 +1080,7 @@ fun NodeStatusCard(node: DashboardNode) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = node.name,
-                    color = NeutralWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -1083,8 +1089,8 @@ fun NodeStatusCard(node: DashboardNode) {
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.padding(top = 2.dp)
                 ) {
-                    Text(text = "CPU: ${node.cpu}", color = NeutralMuted, fontSize = 10.sp)
-                    Text(text = "RAM: ${node.ram}", color = NeutralMuted, fontSize = 10.sp)
+                    Text(text = "CPU: ${node.cpu}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    Text(text = "RAM: ${node.ram}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                 }
             }
 
@@ -1117,9 +1123,9 @@ fun InvoiceLogCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -1147,14 +1153,14 @@ fun InvoiceLogCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = invoice.externalId,
-                    color = NeutralWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace
                 )
                 Text(
                     text = "${invoice.user?.name ?: "Client"} • ${invoice.type.uppercase()}",
-                    color = NeutralMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp
                 )
             }
@@ -1162,7 +1168,7 @@ fun InvoiceLogCard(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = currencyFormatter.format(invoice.amount),
-                    color = NeutralWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace

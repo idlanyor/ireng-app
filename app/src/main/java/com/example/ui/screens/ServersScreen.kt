@@ -91,7 +91,7 @@ fun ServersScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(SlateBackground)) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -104,16 +104,16 @@ fun ServersScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("Search host, IP, node...", color = NeutralMuted, fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = StableCyan, modifier = Modifier.size(18.dp)) },
+                    placeholder = { Text("Search host, IP, node...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp)) },
                     modifier = Modifier.weight(1f).height(50.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = NeutralWhite,
-                        unfocusedTextColor = NeutralWhite,
-                        focusedBorderColor = NeonCyan,
-                        unfocusedBorderColor = SlateBorder,
-                        focusedContainerColor = SlateSurface,
-                        unfocusedContainerColor = SlateSurface
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
                     ),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
@@ -124,10 +124,10 @@ fun ServersScreen(
                     onClick = onSyncProxmox,
                     modifier = Modifier
                         .size(50.dp)
-                        .background(SlateSurface, RoundedCornerShape(12.dp))
-                        .border(1.dp, SlateBorder, RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
                 ) {
-                    Icon(Icons.Default.CloudSync, contentDescription = "Sync Proxmox", tint = NeonCyan)
+                    Icon(Icons.Default.CloudSync, contentDescription = "Sync Proxmox", tint = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -137,7 +137,7 @@ fun ServersScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(SlateSurface, RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
                     .padding(3.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
@@ -148,14 +148,14 @@ fun ServersScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) SlateSurfaceElevated else Color.Transparent)
+                            .background(if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
                             .clickable { filterTab = index }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = label,
-                            color = if (isSelected) NeonCyan else NeutralMuted,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -169,9 +169,9 @@ fun ServersScreen(
             if (filteredLxc.isEmpty() && filteredKvm.isEmpty()) {
                 Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Memory, contentDescription = "Empty", tint = NeutralMuted, modifier = Modifier.size(48.dp))
+                        Icon(Icons.Default.Memory, contentDescription = "Empty", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("No active cloud nodes matched your search.", color = NeutralMuted, fontSize = 13.sp)
+                        Text("No active cloud nodes matched your search.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     }
                 }
             } else {
@@ -232,7 +232,7 @@ fun ServersScreen(
             // Provision KVM Floating action button
             FloatingActionButton(
                 onClick = { showCreateKvmDialog = true },
-                containerColor = NeonIndigo,
+                containerColor = MaterialTheme.colorScheme.tertiary,
                 contentColor = Color.White,
                 shape = CircleShape,
                 modifier = Modifier.size(54.dp)
@@ -243,8 +243,8 @@ fun ServersScreen(
             // Provision LXC Floating action button
             FloatingActionButton(
                 onClick = { showCreateLxcDialog = true },
-                containerColor = NeonCyan,
-                contentColor = SlateBackground,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.background,
                 shape = CircleShape,
                 modifier = Modifier.size(54.dp)
             ) {
@@ -366,9 +366,9 @@ fun LxcServerCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, if (isExpanded) NeonCyan.copy(alpha = 0.5f) else SlateBorder)
+        border = BorderStroke(1.dp, if (isExpanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             // Main Server Header Info
@@ -392,13 +392,13 @@ fun LxcServerCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = server.hostname ?: "unnamed",
-                        color = NeutralWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "LXC VMID: ${server.vmid} • Proxmox Node: ${server.node ?: "unknown"}",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp
                     )
                 }
@@ -406,10 +406,10 @@ fun LxcServerCard(
                 // Node tag status
                 Box(
                     modifier = Modifier
-                        .background(StableCyan.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    Text(text = "LXC", color = NeonCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "LXC", color = MaterialTheme.colorScheme.primary, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -434,11 +434,11 @@ fun LxcServerCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Lan, contentDescription = "IP Address", tint = NeutralMuted, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Lan, contentDescription = "IP Address", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = server.ipAddress ?: "No IP Address",
-                        color = NeutralWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
@@ -462,11 +462,11 @@ fun LxcServerCard(
                 exit = shrinkVertically() + fadeOut()
             ) {
                 Column {
-                    Divider(color = SlateBorder, modifier = Modifier.padding(vertical = 12.dp))
+                    Divider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
 
                     Text(
                         text = "TELEMETRY ACTIONS",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
@@ -507,26 +507,26 @@ fun LxcServerCard(
                         Button(
                             onClick = onSshClick,
                             modifier = Modifier.weight(1f).height(38.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SlateSurfaceElevated),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Icon(Icons.Default.Terminal, contentDescription = "SSH", tint = StableCyan, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Terminal, contentDescription = "SSH", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("SSH Command", color = NeutralWhite, fontSize = 11.sp)
+                            Text("SSH Command", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
 
                         // Repair SSH
                         Button(
                             onClick = onRepairClick,
                             modifier = Modifier.weight(1f).height(38.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SlateSurfaceElevated),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
                             Icon(Icons.Default.Build, contentDescription = "Repair", tint = WarningOrange, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Repair SSH", color = NeutralWhite, fontSize = 11.sp)
+                            Text("Repair SSH", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
                     }
 
@@ -540,26 +540,26 @@ fun LxcServerCard(
                         Button(
                             onClick = onMigrateClick,
                             modifier = Modifier.weight(1f).height(38.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SlateSurfaceElevated),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Icon(Icons.Default.SwapHoriz, contentDescription = "Migrate", tint = NeonCyan, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.SwapHoriz, contentDescription = "Migrate", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Migrate Node", color = NeutralWhite, fontSize = 11.sp)
+                            Text("Migrate Node", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
 
                         // Set Expiry
                         Button(
                             onClick = onSetDueDateClick,
                             modifier = Modifier.weight(1f).height(38.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SlateSurfaceElevated),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
                             Icon(Icons.Default.DateRange, contentDescription = "Expiry", tint = WarningOrange, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Set Expiry", color = NeutralWhite, fontSize = 11.sp)
+                            Text("Set Expiry", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
                     }
 
@@ -573,13 +573,13 @@ fun LxcServerCard(
                         OutlinedButton(
                             onClick = onRenewClick,
                             modifier = Modifier.weight(1.5f).height(38.dp),
-                            border = BorderStroke(1.dp, SlateBorder),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
                             Icon(Icons.Default.Receipt, contentDescription = "Billing", tint = SuccessGreen, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Renew Server", color = NeutralWhite, fontSize = 11.sp)
+                            Text("Renew Server", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
 
                         // Danger delete
@@ -619,9 +619,9 @@ fun KvmServerCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, if (isExpanded) NeonIndigo.copy(alpha = 0.5f) else SlateBorder)
+        border = BorderStroke(1.dp, if (isExpanded) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             // Main Header
@@ -637,23 +637,23 @@ fun KvmServerCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = server.hostname,
-                        color = NeutralWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "KVM • Plan: ${server.plan ?: "Standard"} • OS: ${server.os ?: "Linux"}",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .background(NeonIndigo.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
-                    Text(text = "KVM", color = NeonIndigo, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "KVM", color = MaterialTheme.colorScheme.tertiary, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -678,11 +678,11 @@ fun KvmServerCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Lan, contentDescription = "IP", tint = NeutralMuted, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Lan, contentDescription = "IP", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = server.ipv4,
-                        color = NeutralWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
@@ -706,11 +706,11 @@ fun KvmServerCard(
                 exit = shrinkVertically() + fadeOut()
             ) {
                 Column {
-                    Divider(color = SlateBorder, modifier = Modifier.padding(vertical = 12.dp))
+                    Divider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 12.dp))
 
                     Text(
                         text = "KVM MANAGEMENT ACTIONS",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
@@ -739,13 +739,13 @@ fun KvmServerCard(
                         Button(
                             onClick = onSendBillingClick,
                             modifier = Modifier.weight(1f).height(38.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = StableCyan.copy(alpha = 0.15f)),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Icon(Icons.Default.Send, contentDescription = "Send Billing", tint = StableCyan, modifier = Modifier.size(13.dp))
+                            Icon(Icons.Default.Send, contentDescription = "Send Billing", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Billing & Notify", color = StableCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Billing & Notify", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -759,13 +759,13 @@ fun KvmServerCard(
                         Button(
                             onClick = onDetailClick,
                             modifier = Modifier.weight(1f).height(38.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SlateSurfaceElevated),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(0.dp)
                         ) {
-                            Icon(Icons.Default.Info, contentDescription = "Detail", tint = NeutralWhite, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Info, contentDescription = "Detail", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Detail", color = NeutralWhite, fontSize = 11.sp)
+                            Text("Detail", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
 
                         // Edit
@@ -804,13 +804,13 @@ fun KvmServerCard(
 private fun SpecPill(icon: ImageVector, text: String) {
     Row(
         modifier = Modifier
-            .background(SlateSurfaceElevated, RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = text, tint = StableCyan, modifier = Modifier.size(12.dp))
+        Icon(icon, contentDescription = text, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(12.dp))
         Spacer(modifier = Modifier.width(4.dp))
-        Text(text = text, color = NeutralWhite, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+        Text(text = text, color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -836,25 +836,25 @@ fun CreateLxcDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (activeTab == 0) "Provision LXC Container" else "Attach Existing LXC", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text(if (activeTab == 0) "Provision LXC Container" else "Attach Existing LXC", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Tab selector
-                Row(modifier = Modifier.fillMaxWidth().background(SlateSurfaceElevated, RoundedCornerShape(8.dp)).padding(4.dp)) {
+                Row(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).padding(4.dp)) {
                     Box(
-                        modifier = Modifier.weight(1f).background(if (activeTab == 0) StableCyan.copy(alpha = 0.15f) else Color.Transparent, RoundedCornerShape(6.dp)).clickable { activeTab = 0 }.padding(vertical = 8.dp),
+                        modifier = Modifier.weight(1f).background(if (activeTab == 0) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else Color.Transparent, RoundedCornerShape(6.dp)).clickable { activeTab = 0 }.padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("PROVISION NEW", color = if (activeTab == 0) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("PROVISION NEW", color = if (activeTab == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Box(
-                        modifier = Modifier.weight(1f).background(if (activeTab == 1) StableCyan.copy(alpha = 0.15f) else Color.Transparent, RoundedCornerShape(6.dp)).clickable { activeTab = 1 }.padding(vertical = 8.dp),
+                        modifier = Modifier.weight(1f).background(if (activeTab == 1) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else Color.Transparent, RoundedCornerShape(6.dp)).clickable { activeTab = 1 }.padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("ATTACH EXISTING", color = if (activeTab == 1) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("ATTACH EXISTING", color = if (activeTab == 1) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -863,7 +863,7 @@ fun CreateLxcDialog(
                         value = hostname,
                         onValueChange = { hostname = it },
                         label = { Text("Hostname") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -872,7 +872,7 @@ fun CreateLxcDialog(
                         value = vmidStr,
                         onValueChange = { vmidStr = it },
                         label = { Text("Container VMID") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -881,7 +881,7 @@ fun CreateLxcDialog(
                         value = rootPassword,
                         onValueChange = { rootPassword = it },
                         label = { Text("Root Password") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -890,7 +890,7 @@ fun CreateLxcDialog(
                         value = sshPortStr,
                         onValueChange = { sshPortStr = it },
                         label = { Text("SSH Port") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -898,7 +898,7 @@ fun CreateLxcDialog(
 
                 // Select Node
                 Column {
-                    Text("Select Proxmox Node", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Select Proxmox Node", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     val nodes = listOf("antidonasi-node4", "irengcloud-node1", "irengcloud-node2")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -906,13 +906,13 @@ fun CreateLxcDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(if (selectedNode == node) StableCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                    .border(1.dp, if (selectedNode == node) NeonCyan else SlateBorder, RoundedCornerShape(8.dp))
+                                    .background(if (selectedNode == node) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                    .border(1.dp, if (selectedNode == node) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                     .clickable { selectedNode = node }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = node.replace("irengcloud-", ""), color = if (selectedNode == node) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(text = node.replace("irengcloud-", ""), color = if (selectedNode == node) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -920,23 +920,23 @@ fun CreateLxcDialog(
 
                 // Select Client Owner
                 Column {
-                    Text("Select Client Owner", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Select Client Owner", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
-                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, SlateBorder, RoundedCornerShape(8.dp)).background(SlateSurfaceElevated)) {
+                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
                         LazyColumn {
                             items(users) { u ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(if (selectedUserId == u.id) StableCyan.copy(alpha = 0.12f) else Color.Transparent)
+                                        .background(if (selectedUserId == u.id) MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else Color.Transparent)
                                         .clickable { selectedUserId = u.id }
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(text = u.name, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text(text = "ID: ${u.id}", color = NeutralMuted, fontSize = 11.sp)
+                                    Text(text = u.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                    Text(text = "ID: ${u.id}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                                 }
-                                Divider(color = SlateBorder)
+                                Divider(color = MaterialTheme.colorScheme.outline)
                             }
                         }
                     }
@@ -946,41 +946,41 @@ fun CreateLxcDialog(
                     // Specs sliders
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Memory (RAM)", color = NeutralMuted, fontSize = 11.sp)
-                            Text("${ram} MB", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Memory (RAM)", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            Text("${ram} MB", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = ram.toFloat(),
                             onValueChange = { ram = (it / 256).toInt() * 256 },
                             valueRange = 512f..8192f,
-                            colors = SliderDefaults.colors(thumbColor = NeonCyan, activeTrackColor = NeonCyan, inactiveTrackColor = SlateSurfaceElevated)
+                            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary, inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant)
                         )
                     }
 
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("CPU Cores", color = NeutralMuted, fontSize = 11.sp)
-                            Text("$cpu Cores", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("CPU Cores", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            Text("$cpu Cores", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = cpu.toFloat(),
                             onValueChange = { cpu = it.toInt() },
                             valueRange = 1f..8f,
                             steps = 7,
-                            colors = SliderDefaults.colors(thumbColor = NeonCyan, activeTrackColor = NeonCyan, inactiveTrackColor = SlateSurfaceElevated)
+                            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary, inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant)
                         )
                     }
 
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Disk Storage (SSD)", color = NeutralMuted, fontSize = 11.sp)
-                            Text("$disk GB", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Disk Storage (SSD)", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                            Text("$disk GB", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = disk.toFloat(),
                             onValueChange = { disk = it.toInt() },
                             valueRange = 5f..100f,
-                            colors = SliderDefaults.colors(thumbColor = NeonCyan, activeTrackColor = NeonCyan, inactiveTrackColor = SlateSurfaceElevated)
+                            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary, inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant)
                         )
                     }
                 }
@@ -997,18 +997,18 @@ fun CreateLxcDialog(
                         onAttach(selectedUserId, vmidVal, selectedNode, rootPassword, sshPortVal)
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 enabled = if (activeTab == 0) hostname.isNotBlank() else vmidStr.isNotBlank() && rootPassword.isNotBlank()
             ) {
-                Text(if (activeTab == 0) "PROVISION" else "ATTACH", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text(if (activeTab == 0) "PROVISION" else "ATTACH", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1027,7 +1027,7 @@ fun CreateKvmDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Deploy KVM Virtual Machine", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Deploy KVM Virtual Machine", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -1037,7 +1037,7 @@ fun CreateKvmDialog(
                     value = hostname,
                     onValueChange = { hostname = it },
                     label = { Text("Hostname") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1047,14 +1047,14 @@ fun CreateKvmDialog(
                     onValueChange = { ipAddress = it },
                     label = { Text("IPv4 Address") },
                     placeholder = { Text("e.g. 103.45.67.92") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 // Select plan
                 Column {
-                    Text("Select VM Plan", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Select VM Plan", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         plans.forEach { plan ->
@@ -1062,13 +1062,13 @@ fun CreateKvmDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(if (isSelected) NeonIndigo.copy(alpha = 0.2f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                    .border(1.dp, if (isSelected) NeonIndigo else SlateBorder, RoundedCornerShape(8.dp))
+                                    .background(if (isSelected) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                    .border(1.dp, if (isSelected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                     .clickable { selectedPlan = plan }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = plan, color = if (isSelected) NeonIndigo else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(text = plan, color = if (isSelected) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1076,23 +1076,23 @@ fun CreateKvmDialog(
 
                 // Select Owner
                 Column {
-                    Text("Select Owner Client", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Select Owner Client", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
-                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, SlateBorder, RoundedCornerShape(8.dp)).background(SlateSurfaceElevated)) {
+                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
                         LazyColumn {
                             items(users) { u ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(if (selectedUserId == u.id) NeonIndigo.copy(alpha = 0.15f) else Color.Transparent)
+                                        .background(if (selectedUserId == u.id) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f) else Color.Transparent)
                                         .clickable { selectedUserId = u.id }
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(text = u.name, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text(text = "ID: ${u.id}", color = NeutralMuted, fontSize = 11.sp)
+                                    Text(text = u.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                    Text(text = "ID: ${u.id}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                                 }
-                                Divider(color = SlateBorder)
+                                Divider(color = MaterialTheme.colorScheme.outline)
                             }
                         }
                     }
@@ -1119,7 +1119,7 @@ fun CreateKvmDialog(
                     }
                     onCreate(hostname, selectedPlan, ramStr, cpuCount, diskStr, ipAddress, selectedUserId)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonIndigo),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
                 enabled = hostname.isNotBlank() && ipAddress.isNotBlank()
             ) {
                 Text("DEPLOY VM", color = Color.White, fontWeight = FontWeight.Bold)
@@ -1127,10 +1127,10 @@ fun CreateKvmDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1144,16 +1144,16 @@ fun CredentialsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("SSH Entry Credentials", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("SSH Entry Credentials", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(text = "Use this terminal command to establish an SSH connection to ${server.hostname ?: "unnamed"}.", color = NeutralMuted, fontSize = 13.sp)
+                Text(text = "Use this terminal command to establish an SSH connection to ${server.hostname ?: "unnamed"}.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
 
                 // Terminal card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SlateBackground),
-                    border = BorderStroke(1.dp, SlateBorder)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -1161,13 +1161,13 @@ fun CredentialsDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "bash terminal", color = StableCyan, fontSize = 9.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                            Icon(Icons.Default.Terminal, contentDescription = "CLI", tint = StableCyan, modifier = Modifier.size(12.dp))
+                            Text(text = "bash terminal", color = MaterialTheme.colorScheme.secondary, fontSize = 9.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                            Icon(Icons.Default.Terminal, contentDescription = "CLI", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(12.dp))
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = sshCommand,
-                            color = NeonCyan,
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 11.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold
@@ -1178,7 +1178,7 @@ fun CredentialsDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SlateSurfaceElevated, RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1186,7 +1186,7 @@ fun CredentialsDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "SSH key forwarding is active. Root standard credentials have been pushed to Proxmox.",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         lineHeight = 14.sp
                     )
@@ -1196,12 +1196,12 @@ fun CredentialsDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("DONE", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text("DONE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1216,17 +1216,17 @@ fun MigrateLxcDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Migrate LXC Container", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Migrate LXC Container", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
                     text = "You are preparing to migrate ${server.hostname ?: "unnamed"} (VMID ${server.vmid}) from its current node (${server.node ?: "unknown"}).",
-                    color = NeutralMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     lineHeight = 16.sp
                 )
 
-                Text("Select Target Proxmox Node", color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Select Target Proxmox Node", color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     availableNodes.forEach { node ->
@@ -1238,15 +1238,15 @@ fun MigrateLxcDialog(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(
-                                    if (isSelected) StableCyan.copy(alpha = 0.15f)
-                                    else if (isCurrent) SlateSurfaceElevated.copy(alpha = 0.4f)
-                                    else SlateSurfaceElevated
+                                    if (isSelected) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
+                                    else if (isCurrent) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                    else MaterialTheme.colorScheme.surfaceVariant
                                 )
                                 .border(
                                     1.dp,
-                                    if (isSelected) NeonCyan
-                                    else if (isCurrent) SlateBorder.copy(alpha = 0.5f)
-                                    else SlateBorder,
+                                    if (isSelected) MaterialTheme.colorScheme.primary
+                                    else if (isCurrent) MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                    else MaterialTheme.colorScheme.outline,
                                     RoundedCornerShape(10.dp)
                                 )
                                 .clickable(enabled = !isCurrent) { selectedNode = node }
@@ -1260,7 +1260,7 @@ fun MigrateLxcDialog(
                                 Column {
                                     Text(
                                         text = node,
-                                        color = if (isCurrent) NeutralMuted else NeutralWhite,
+                                        color = if (isCurrent) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -1269,7 +1269,7 @@ fun MigrateLxcDialog(
                                     }
                                 }
                                 if (isSelected) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = "Selected", tint = NeonCyan, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.CheckCircle, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -1279,15 +1279,15 @@ fun MigrateLxcDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SlateSurfaceElevated, RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Info, contentDescription = "Migration details", tint = StableCyan, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Info, contentDescription = "Migration details", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Zero-downtime hot migration will attempt to execute online storage transfer.",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         lineHeight = 14.sp
                     )
@@ -1297,17 +1297,17 @@ fun MigrateLxcDialog(
         confirmButton = {
             Button(
                 onClick = { onMigrate(selectedNode) },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("INITIATE MIGRATION", color = SlateBackground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text("INITIATE MIGRATION", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold, fontSize = 11.sp)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1321,12 +1321,12 @@ fun SetLxcDueDateDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Configure Expiration Due Date", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Configure Expiration Due Date", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
                     text = "Modify the active lease / billing expiration date for ${server.hostname ?: "unnamed"}.",
-                    color = NeutralMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
 
@@ -1336,10 +1336,10 @@ fun SetLxcDueDateDialog(
                     label = { Text("Lease Due Date (YYYY-MM-DD)") },
                     placeholder = { Text("e.g. 2026-12-31") },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = NeutralWhite,
-                        unfocusedTextColor = NeutralWhite,
-                        focusedBorderColor = NeonCyan,
-                        unfocusedBorderColor = SlateBorder
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
                     ),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -1348,7 +1348,7 @@ fun SetLxcDueDateDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SlateSurfaceElevated, RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1356,7 +1356,7 @@ fun SetLxcDueDateDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Changing the expiration date manually affects automated suspend and invoice generation triggers.",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         lineHeight = 14.sp
                     )
@@ -1366,18 +1366,18 @@ fun SetLxcDueDateDialog(
         confirmButton = {
             Button(
                 onClick = { if (dateString.isNotBlank()) onSave(dateString) },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 enabled = dateString.isNotBlank()
             ) {
-                Text("SAVE DATE", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text("SAVE DATE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1391,16 +1391,16 @@ fun KvmCredentialsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("KVM SSH Entry Credentials", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("KVM SSH Entry Credentials", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(text = "Use this terminal command to establish an SSH connection to ${server.hostname}.", color = NeutralMuted, fontSize = 13.sp)
+                Text(text = "Use this terminal command to establish an SSH connection to ${server.hostname}.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
 
                 // Terminal card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SlateBackground),
-                    border = BorderStroke(1.dp, SlateBorder)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -1408,13 +1408,13 @@ fun KvmCredentialsDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(text = "bash terminal", color = StableCyan, fontSize = 9.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                            Icon(Icons.Default.Terminal, contentDescription = "CLI", tint = StableCyan, modifier = Modifier.size(12.dp))
+                            Text(text = "bash terminal", color = MaterialTheme.colorScheme.secondary, fontSize = 9.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                            Icon(Icons.Default.Terminal, contentDescription = "CLI", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(12.dp))
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = sshCommand,
-                            color = NeonCyan,
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 11.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold
@@ -1425,7 +1425,7 @@ fun KvmCredentialsDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SlateSurfaceElevated, RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1433,7 +1433,7 @@ fun KvmCredentialsDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "SSH port forward mapping is active on your allocated KVM node.",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         lineHeight = 14.sp
                     )
@@ -1443,12 +1443,12 @@ fun KvmCredentialsDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = NeonIndigo)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
             ) {
                 Text("DISMISS", color = Color.White, fontWeight = FontWeight.Bold)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1477,7 +1477,7 @@ fun KvmEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit KVM Server", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Edit KVM Server", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -1487,7 +1487,7 @@ fun KvmEditDialog(
             ) {
                 Text(
                     text = "Update the configuration for KVM Server ${server.hostname}.",
-                    color = NeutralMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
 
@@ -1495,7 +1495,7 @@ fun KvmEditDialog(
                     value = hostname,
                     onValueChange = { hostname = it },
                     label = { Text("Hostname *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1504,7 +1504,7 @@ fun KvmEditDialog(
                     value = plan,
                     onValueChange = { plan = it },
                     label = { Text("Plan Name *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1513,7 +1513,7 @@ fun KvmEditDialog(
                     value = ipv4,
                     onValueChange = { ipv4 = it },
                     label = { Text("IPv4 Address *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1522,7 +1522,7 @@ fun KvmEditDialog(
                     value = localIp,
                     onValueChange = { localIp = it },
                     label = { Text("Local IP Address *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1531,7 +1531,7 @@ fun KvmEditDialog(
                     value = ipv6,
                     onValueChange = { ipv6 = it },
                     label = { Text("IPv6 Address") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1540,7 +1540,7 @@ fun KvmEditDialog(
                     value = os,
                     onValueChange = { os = it },
                     label = { Text("OS / Image *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1551,20 +1551,20 @@ fun KvmEditDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("vCPU Cores *", color = NeutralWhite, fontSize = 14.sp)
+                    Text("vCPU Cores *", color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(
                             onClick = { if (cpuCore > 1) cpuCore-- },
-                            modifier = Modifier.background(SlateSurfaceElevated, CircleShape).size(32.dp)
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, CircleShape).size(32.dp)
                         ) {
-                            Text("-", color = NeutralWhite, fontWeight = FontWeight.Bold)
+                            Text("-", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                         }
-                        Text("$cpuCore", color = NeutralWhite, modifier = Modifier.padding(horizontal = 16.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("$cpuCore", color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 16.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         IconButton(
                             onClick = { cpuCore++ },
-                            modifier = Modifier.background(SlateSurfaceElevated, CircleShape).size(32.dp)
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant, CircleShape).size(32.dp)
                         ) {
-                            Text("+", color = NeutralWhite, fontWeight = FontWeight.Bold)
+                            Text("+", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -1573,7 +1573,7 @@ fun KvmEditDialog(
                     value = cpuModel,
                     onValueChange = { cpuModel = it },
                     label = { Text("CPU Model *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1582,7 +1582,7 @@ fun KvmEditDialog(
                     value = ram,
                     onValueChange = { ram = it },
                     label = { Text("RAM (e.g. 2 GB, 2048 MB) *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1591,7 +1591,7 @@ fun KvmEditDialog(
                     value = disk,
                     onValueChange = { disk = it },
                     label = { Text("Disk Space (e.g. 40 GB NVMe) *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1600,7 +1600,7 @@ fun KvmEditDialog(
                     value = bandwidth,
                     onValueChange = { bandwidth = it },
                     label = { Text("Bandwidth *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1609,7 +1609,7 @@ fun KvmEditDialog(
                     value = region,
                     onValueChange = { region = it },
                     label = { Text("Region *") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1619,7 +1619,7 @@ fun KvmEditDialog(
                     onValueChange = { creationDate = it },
                     label = { Text("Creation Date (YYYY-MM-DD) *") },
                     placeholder = { Text("e.g. 2026-05-20") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1629,14 +1629,14 @@ fun KvmEditDialog(
                     onValueChange = { nextPayment = it },
                     label = { Text("Next Payment Date (YYYY-MM-DD) *") },
                     placeholder = { Text("e.g. 2026-06-20") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 // Status Dropdown selector
                 Column {
-                    Text("Server Status *", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Server Status *", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(6.dp))
                     val statuses = listOf("active", "suspended", "expired", "pending", "cancelled")
                     Row(
@@ -1648,15 +1648,15 @@ fun KvmEditDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(if (isSel) NeonIndigo.copy(alpha = 0.2f) else SlateSurfaceElevated, RoundedCornerShape(4.dp))
-                                    .border(1.dp, if (isSel) NeonIndigo else SlateBorder, RoundedCornerShape(4.dp))
+                                    .background(if (isSel) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp))
+                                    .border(1.dp, if (isSel) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
                                     .clickable { status = s }
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = s.substring(0, minOf(s.length, 4)).uppercase(),
-                                    color = if (isSel) NeonIndigo else NeutralMuted,
+                                    color = if (isSel) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -1672,7 +1672,7 @@ fun KvmEditDialog(
                     onValueChange = { password = it },
                     label = { Text("Root Password") },
                     placeholder = { Text("Leave empty to keep unchanged") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonIndigo, unfocusedBorderColor = SlateBorder),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.tertiary, unfocusedBorderColor = MaterialTheme.colorScheme.outline),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1709,7 +1709,7 @@ fun KvmEditDialog(
                     }
                     onSave(request)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonIndigo),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
                 enabled = hostname.isNotBlank() && plan.isNotBlank() && ipv4.isNotBlank() && localIp.isNotBlank() && os.isNotBlank() && cpuModel.isNotBlank() && ram.isNotBlank() && disk.isNotBlank() && bandwidth.isNotBlank() && region.isNotBlank() && creationDate.isNotBlank() && nextPayment.isNotBlank()
             ) {
                 Text("SAVE CHANGES", color = Color.White, fontWeight = FontWeight.Bold)
@@ -1717,10 +1717,10 @@ fun KvmEditDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1739,7 +1739,7 @@ fun KvmDetailDialog(
             ) {
                 Text(
                     text = "KVM Server Details",
-                    color = NeutralWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -1767,7 +1767,7 @@ fun KvmDetailDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Divider(color = SlateBorder)
+                Divider(color = MaterialTheme.colorScheme.outline)
 
                 DetailRow(label = "Hostname", value = server.hostname)
                 DetailRow(label = "Plan", value = server.plan ?: "Standard")
@@ -1788,12 +1788,12 @@ fun KvmDetailDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = NeonIndigo)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
             ) {
                 Text("CLOSE", color = Color.White, fontWeight = FontWeight.Bold)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1811,13 +1811,13 @@ fun DetailRow(
     ) {
         Text(
             text = label,
-            color = NeutralMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
             fontWeight = FontWeight.Normal
         )
         Text(
             text = value,
-            color = if (isHighlight) WarningOrange else NeutralWhite,
+            color = if (isHighlight) WarningOrange else MaterialTheme.colorScheme.onSurface,
             fontSize = 12.sp,
             fontWeight = if (isHighlight) FontWeight.Bold else FontWeight.Medium,
             fontFamily = if (isMonospace) FontFamily.Monospace else FontFamily.Default
@@ -1836,7 +1836,7 @@ fun KvmRenewBalanceDialog(
         title = {
             Text(
                 text = "Renew From Balance",
-                color = NeutralWhite,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -1845,7 +1845,7 @@ fun KvmRenewBalanceDialog(
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
                     text = "Are you sure you want to renew KVM Server ${server.hostname} directly from the user's account balance?",
-                    color = NeutralWhite,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 13.sp,
                     lineHeight = 18.sp
                 )
@@ -1853,7 +1853,7 @@ fun KvmRenewBalanceDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SlateSurfaceElevated, RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1861,7 +1861,7 @@ fun KvmRenewBalanceDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "This action will instantly deduct the plan cost from client's deposit register.",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         lineHeight = 14.sp
                     )
@@ -1878,9 +1878,9 @@ fun KvmRenewBalanceDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }

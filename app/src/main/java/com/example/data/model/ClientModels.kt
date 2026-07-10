@@ -111,15 +111,33 @@ data class ClientInvoice(
     val id: Int,
     @Json(name = "external_id") val externalId: String,
     @Json(name = "user_id") val userId: Int,
+    @Json(name = "product_id") val productId: Int? = null,
+    @Json(name = "server_id") val serverId: Int? = null,
+    @Json(name = "server_type") val serverType: String? = null,
     val type: String?,
     val status: String,
     val amount: Double?,
+    @Json(name = "original_amount") val originalAmount: Double? = null,
+    @Json(name = "discount_amount") val discountAmount: Double? = null,
+    val months: Int? = null,
     @Json(name = "due_date") val dueDate: String?,
     @Json(name = "paid_at") val paidAt: String?,
-    @Json(name = "payment_url") val paymentUrl: String?,
-    @Json(name = "qr_content") val qrContent: String?,
+    @Json(name = "payment_url") val paymentUrl: String? = null,
+    @Json(name = "payment_link") val paymentLink: String? = null,
+    @Json(name = "qr_content") val qrContent: String? = null,
+    @Json(name = "payment_reference") val paymentReference: String? = null,
+    @Json(name = "midtrans_id") val midtransId: String? = null,
+    val node: String? = null,
+    val ostemplate: String? = null,
+    val region: String? = null,
+    @Json(name = "os_image") val osImage: String? = null,
+    @Json(name = "created_at") val createdAt: String? = null,
+    @Json(name = "updated_at") val updatedAt: String? = null,
     val product: ClientProductBrief? = null
-)
+) {
+    /** Unified payment URL regardless of which field the API populated. */
+    val effectivePaymentUrl: String? get() = paymentLink ?: paymentUrl
+}
 
 @JsonClass(generateAdapter = true)
 data class ClientProductBrief(
@@ -333,4 +351,114 @@ data class ClientServerBrief(
 @JsonClass(generateAdapter = true)
 data class ClientUserServersResponse(
     val servers: List<ClientServerBrief>
+)
+
+// ===================== CLIENT APP SERVER (Pterodactyl) =====================
+
+@JsonClass(generateAdapter = true)
+data class ClientAppServer(
+    val id: Int,
+    @Json(name = "user_id") val userId: Int? = null,
+    val uuid: String? = null,
+    val identifier: String? = null,
+    val name: String,
+    @Json(name = "egg_id") val eggId: Int? = null,
+    @Json(name = "node_name") val nodeName: String? = null,
+    @Json(name = "ip_address") val ipAddress: String? = null,
+    val port: Int? = null,
+    @Json(name = "cpu_limit") val cpuLimit: Int? = null,
+    @Json(name = "memory_limit") val memoryLimit: Int? = null,
+    @Json(name = "disk_limit") val diskLimit: Int? = null,
+    val status: String,
+    @Json(name = "due_date") val dueDate: String? = null,
+    @Json(name = "auto_renew") val autoRenew: Boolean? = null,
+    @Json(name = "latest_invoice") val latestInvoice: ClientInvoice? = null,
+    @Json(name = "created_at") val createdAt: String? = null,
+    @Json(name = "updated_at") val updatedAt: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientAppEgg(
+    val id: Int,
+    val name: String,
+    val uuid: String? = null,
+    val description: String? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientAppProduct(
+    val id: Int,
+    val name: String,
+    val price: String?,
+    val category: String? = null,
+    val cpu: Int? = null,
+    val memory: Int? = null,
+    val disk: Int? = null,
+    @Json(name = "is_active") val isActive: Boolean? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientAppListResponse(
+    val servers: List<ClientAppServer>
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientAppDetailResponse(
+    val server: ClientAppServer
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientAppEggsResponse(
+    val eggs: List<ClientAppEgg>
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientAppProductsResponse(
+    val products: List<ClientAppProduct>
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientAppCreateResponse(
+    val message: String,
+    val server: ClientAppServer? = null
+)
+
+// ===================== CLIENT DASHBOARD STATS =====================
+
+@JsonClass(generateAdapter = true)
+data class ClientDashboardStats(
+    @Json(name = "total_servers") val totalServers: Int = 0,
+    @Json(name = "active_servers") val activeServers: Int = 0,
+    @Json(name = "suspended_servers") val suspendedServers: Int = 0,
+    @Json(name = "total_invoices") val totalInvoices: Int = 0,
+    @Json(name = "unpaid_invoices") val unpaidInvoices: Int = 0,
+    @Json(name = "open_tickets") val openTickets: Int = 0,
+    val balance: Double? = null
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientDashboardStatsResponse(
+    val stats: ClientDashboardStats
+)
+
+// ===================== CLIENT BILLING / CHECKOUT =====================
+
+@JsonClass(generateAdapter = true)
+data class ClientInvoiceListResponse(
+    val invoices: List<ClientInvoice>
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientInvoiceDetailResponse(
+    val invoice: ClientInvoice
+)
+
+@JsonClass(generateAdapter = true)
+data class ClientCheckoutResponse(
+    val message: String,
+    val invoice: ClientInvoice? = null,
+    @Json(name = "payment_url") val paymentUrl: String? = null,
+    @Json(name = "qr_content") val qrContent: String? = null,
+    @Json(name = "paid_by_balance") val paidByBalance: Boolean? = false,
+    @Json(name = "paid_by_discount") val paidByDiscount: Boolean? = false
 )

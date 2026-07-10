@@ -16,3 +16,11 @@ val WarningOrange = Color(0xFFF59E0B)        // Suspended/warning status - Amber
 val DangerRed = Color(0xFFF43F5E)            // Error, offline, delete action - Rose-500
 val SuccessGreen = Color(0xFF10B981)         // Active/paid status - Emerald-500
 val SlateGridLine = Color(0xFFE2E8F0)        // Clean chart grids
+
+// Dark Theme Colors - Elegant, dark variant with same vibrancy
+val DarkBackground = Color(0xFF0F172A)      // Deep slate-900 background
+val DarkSurface = Color(0xFF1E293B)         // Slate-800 card surfaces
+val DarkSurfaceElevated = Color(0xFF334155) // Slate-700 elevated surface
+val DarkBorder = Color(0xFF475569)           // Slate-600 border outline
+val DarkNeutralWhite = Color(0xFFF8F9FF)    // Primary text - Light indigo/white
+val DarkNeutralMuted = Color(0xFF94A3B8)    // Secondary text - Slate-400

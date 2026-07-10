@@ -111,6 +111,33 @@ class IrengViewModel(application: Application) : AndroidViewModel(application) {
     private val _clientLookingGlassResult = MutableStateFlow<String?>(null)
     val clientLookingGlassResult: StateFlow<String?> = _clientLookingGlassResult.asStateFlow()
 
+    // App Server (Pterodactyl)
+    private val _clientApps = MutableStateFlow<List<ClientAppServer>>(emptyList())
+    val clientApps: StateFlow<List<ClientAppServer>> = _clientApps.asStateFlow()
+
+    private val _clientAppEggs = MutableStateFlow<List<ClientAppEgg>>(emptyList())
+    val clientAppEggs: StateFlow<List<ClientAppEgg>> = _clientAppEggs.asStateFlow()
+
+    private val _clientAppProducts = MutableStateFlow<List<ClientAppProduct>>(emptyList())
+    val clientAppProducts: StateFlow<List<ClientAppProduct>> = _clientAppProducts.asStateFlow()
+
+    private val _clientAppDetail = MutableStateFlow<ClientAppServer?>(null)
+    val clientAppDetail: StateFlow<ClientAppServer?> = _clientAppDetail.asStateFlow()
+
+    // Billing / Invoices
+    private val _clientInvoices = MutableStateFlow<List<ClientInvoice>>(emptyList())
+    val clientInvoices: StateFlow<List<ClientInvoice>> = _clientInvoices.asStateFlow()
+
+    private val _clientInvoiceDetail = MutableStateFlow<ClientInvoice?>(null)
+    val clientInvoiceDetail: StateFlow<ClientInvoice?> = _clientInvoiceDetail.asStateFlow()
+
+    private val _clientCheckoutResult = MutableStateFlow<ClientCheckoutResponse?>(null)
+    val clientCheckoutResult: StateFlow<ClientCheckoutResponse?> = _clientCheckoutResult.asStateFlow()
+
+    // Dashboard
+    private val _clientDashboardStats = MutableStateFlow<ClientDashboardStats?>(null)
+    val clientDashboardStats: StateFlow<ClientDashboardStats?> = _clientDashboardStats.asStateFlow()
+
     fun setClientToken(token: String?) {
         _clientToken.value = token
         if (token == null) {
@@ -156,6 +183,21 @@ class IrengViewModel(application: Application) : AndroidViewModel(application) {
                 _clientApiTokens.value = clientRepository.getTokens(token)
             } catch (e: Exception) {
                 Log.e("IrengViewModel", "Client tokens failed", e)
+            }
+            try {
+                _clientApps.value = clientRepository.getApps(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client apps failed", e)
+            }
+            try {
+                _clientInvoices.value = clientRepository.getInvoices(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client invoices failed", e)
+            }
+            try {
+                _clientDashboardStats.value = clientRepository.getDashboardStats(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client dashboard stats failed", e)
             }
             _clientIsLoading.value = false
         }
@@ -385,6 +427,198 @@ class IrengViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // --- CLIENT APP SERVER (Pterodactyl) ---
+
+    fun fetchClientApps(token: String) {
+        viewModelScope.launch {
+            try {
+                _clientApps.value = clientRepository.getApps(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client apps failed", e)
+            }
+        }
+    }
+
+    fun fetchClientAppEggs(token: String) {
+        viewModelScope.launch {
+            try {
+                _clientAppEggs.value = clientRepository.getAppEggs(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client app eggs failed", e)
+            }
+        }
+    }
+
+    fun fetchClientAppProducts(token: String) {
+        viewModelScope.launch {
+            try {
+                _clientAppProducts.value = clientRepository.getAppProducts(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client app products failed", e)
+            }
+        }
+    }
+
+    fun fetchClientAppDetail(token: String, id: Int) {
+        viewModelScope.launch {
+            try {
+                _clientAppDetail.value = clientRepository.getAppDetail(token, id)
+            } catch (e: Exception) {
+                _statusMessage.emit("Failed to load App Server: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    fun clientCreateApp(
+        token: String,
+        name: String,
+        productId: Int,
+        eggId: Int? = null,
+        gitAddress: String? = null,
+        branch: String? = null,
+        username: String? = null,
+        accessToken: String? = null,
+        cmdRun: String? = null,
+        appPort: Int? = null,
+        envVars: String? = null
+    ) {
+        viewModelScope.launch {
+            _clientIsLoading.value = true
+            try {
+                val res = clientRepository.createApp(token, name, productId, eggId, gitAddress, branch, username, accessToken, cmdRun, appPort, envVars)
+                _statusMessage.emit(res.message)
+                refreshClientData(token)
+            } catch (e: Exception) {
+                _statusMessage.emit("Create App Server failed: ${e.localizedMessage}")
+            } finally {
+                _clientIsLoading.value = false
+            }
+        }
+    }
+
+    fun clientAppPower(token: String, id: Int, action: String) {
+        viewModelScope.launch {
+            try {
+                val res = when (action) {
+                    "start" -> clientRepository.startApp(token, id)
+                    "stop" -> clientRepository.stopApp(token, id)
+                    "restart" -> clientRepository.restartApp(token, id)
+                    else -> throw IllegalArgumentException("Unknown action: $action")
+                }
+                _statusMessage.emit(res.message)
+                refreshClientData(token)
+            } catch (e: Exception) {
+                _statusMessage.emit("App $action failed: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    fun clientDeleteApp(token: String, id: Int) {
+        viewModelScope.launch {
+            try {
+                val res = clientRepository.deleteApp(token, id)
+                _statusMessage.emit(res.message)
+                refreshClientData(token)
+            } catch (e: Exception) {
+                _statusMessage.emit("Delete App Server failed: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    fun clientRenewApp(token: String, id: Int, months: Int = 1) {
+        viewModelScope.launch {
+            try {
+                val res = clientRepository.renewApp(token, id, months)
+                _statusMessage.emit(res["message"] as? String ?: "App renewal created")
+                refreshClientData(token)
+            } catch (e: Exception) {
+                _statusMessage.emit("App renew failed: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    fun clientToggleAppAutoRenew(token: String, id: Int, enabled: Boolean) {
+        viewModelScope.launch {
+            try {
+                val res = clientRepository.toggleAppAutoRenew(token, id, enabled)
+                _statusMessage.emit(res.message)
+                refreshClientData(token)
+            } catch (e: Exception) {
+                _statusMessage.emit("Toggle auto-renew failed: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    // --- CLIENT INVOICES / BILLING ---
+
+    fun fetchClientInvoices(token: String) {
+        viewModelScope.launch {
+            try {
+                _clientInvoices.value = clientRepository.getInvoices(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client invoices failed", e)
+            }
+        }
+    }
+
+    fun fetchClientInvoiceDetail(token: String, externalId: String) {
+        viewModelScope.launch {
+            try {
+                _clientInvoiceDetail.value = clientRepository.getInvoiceDetail(token, externalId)
+            } catch (e: Exception) {
+                _statusMessage.emit("Failed to load invoice: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    fun clientCheckout(
+        token: String,
+        productId: Int,
+        serverId: Int? = null,
+        serverType: String? = null,
+        type: String? = null,
+        couponCode: String? = null,
+        months: Int? = null,
+        node: String? = null,
+        ostemplate: String? = null,
+        rootPassword: String? = null,
+        region: String? = null,
+        osImage: String? = null,
+        paymentMethod: String = "qris"
+    ) {
+        viewModelScope.launch {
+            _clientIsLoading.value = true
+            try {
+                val res = clientRepository.checkout(token, productId, serverId, serverType, type, couponCode, months, node, ostemplate, rootPassword, region, osImage, paymentMethod)
+                _clientCheckoutResult.value = res
+                _statusMessage.emit(res.message)
+                refreshClientData(token)
+            } catch (e: Exception) {
+                _statusMessage.emit("Checkout failed: ${e.localizedMessage}")
+            } finally {
+                _clientIsLoading.value = false
+            }
+        }
+    }
+
+    fun clientClearCheckout() {
+        _clientCheckoutResult.value = null
+    }
+
+    fun clientClearInvoiceDetail() {
+        _clientInvoiceDetail.value = null
+    }
+
+    fun fetchClientDashboardStats(token: String) {
+        viewModelScope.launch {
+            try {
+                _clientDashboardStats.value = clientRepository.getDashboardStats(token)
+            } catch (e: Exception) {
+                Log.e("IrengViewModel", "Client dashboard stats failed", e)
+            }
+        }
+    }
+
     // (Original admin state flows continue below)
 
 
@@ -527,6 +761,72 @@ class IrengViewModel(application: Application) : AndroidViewModel(application) {
             _dashboardStats.value = null
             _statusMessage.emit("Logged out.")
             refreshAll()
+        }
+    }
+
+    fun register(url: String, name: String, email: String, password: String, whatsapp: String, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                val res = clientRepository.register(name, email, password, whatsapp)
+                repository.saveSessionFromTokenResponse(url, res)
+                _isLoading.value = false
+                onResult(true)
+                _statusMessage.emit("Account registered successfully.")
+                val role = repository.getSessionDirect()?.role ?: "client"
+                if (role == "admin" || role == "user") refreshAll() else refreshClientDataFromSession()
+            } catch (e: Exception) {
+                _isLoading.value = false
+                onResult(false)
+                _statusMessage.emit("Registration failed: ${e.message ?: "unknown error"}")
+            }
+        }
+    }
+
+    fun requestPasswordReset(url: String, email: String, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                clientRepository.forgotPassword(email)
+                _isLoading.value = false
+                onResult(true)
+                _statusMessage.emit("If the email exists, a reset link has been sent.")
+            } catch (e: Exception) {
+                _isLoading.value = false
+                // Spec: always returns success to prevent enumeration; surface success even on error.
+                onResult(true)
+                _statusMessage.emit("If the email exists, a reset link has been sent.")
+            }
+        }
+    }
+
+    fun performPasswordReset(email: String, token: String, password: String, passwordConfirmation: String, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            try {
+                clientRepository.resetPassword(email, token, password, passwordConfirmation)
+                _isLoading.value = false
+                onResult(true)
+                _statusMessage.emit("Password reset successfully. Please log in.")
+            } catch (e: Exception) {
+                _isLoading.value = false
+                onResult(false)
+                _statusMessage.emit("Reset failed: invalid or expired token.")
+            }
+        }
+    }
+
+    /** Best-effort server-side token revocation, then clear local session regardless of network result. */
+    fun clientLogout() {
+        viewModelScope.launch {
+            val token = repository.getSessionDirect()?.token
+            if (token != null) {
+                try { clientRepository.logout(token) } catch (_: Exception) { }
+            }
+            repository.logout()
+            _clientToken.value = null
+            _clientProfile.value = null
+            _statusMessage.emit("Logged out.")
         }
     }
 

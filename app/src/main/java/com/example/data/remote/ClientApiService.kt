@@ -14,6 +14,31 @@ interface ClientApiService {
         @Body request: Map<String, String>
     ): LoginResponse
 
+    @POST("register")
+    suspend fun register(
+        @Body request: Map<String, String>
+    ): LoginResponse
+
+    @POST("logout")
+    suspend fun logout(
+        @Body request: Map<String, String> = emptyMap()
+    ): SuccessMessageResponse
+
+    @POST("forgot-password")
+    suspend fun forgotPassword(
+        @Body request: Map<String, String>
+    ): SuccessMessageResponse
+
+    @POST("reset-password")
+    suspend fun resetPassword(
+        @Body request: Map<String, String>
+    ): SuccessMessageResponse
+
+    @POST("auth/exchange-token")
+    suspend fun exchangeToken(
+        @Body request: Map<String, String>
+    ): Map<String, Any>
+
     @GET("profile")
     suspend fun getProfile(): ClientProfile
 
@@ -24,6 +49,16 @@ interface ClientApiService {
 
     @POST("profile/password")
     suspend fun updatePassword(
+        @Body request: Map<String, String>
+    ): Map<String, Any>
+
+    @POST("profile/google/bind")
+    suspend fun bindGoogle(
+        @Body request: Map<String, String?> = emptyMap()
+    ): Map<String, Any>
+
+    @POST("profile/google/disconnect")
+    suspend fun disconnectGoogle(
         @Body request: Map<String, String>
     ): Map<String, Any>
 
@@ -226,4 +261,85 @@ interface ClientApiService {
     suspend fun runLookingGlass(
         @Body request: Map<String, String>
     ): ClientLookingGlassResponse
+
+    // ===================== APP SERVERS (Pterodactyl) =====================
+
+    @GET("apps")
+    suspend fun getApps(): ClientAppListResponse
+
+    @POST("apps")
+    suspend fun createApp(
+        @Body request: Map<String, @JvmSuppressWildcards Any?>
+    ): ClientAppCreateResponse
+
+    @GET("apps/{id}")
+    suspend fun getAppDetail(
+        @Path("id") id: Int
+    ): ClientAppDetailResponse
+
+    @DELETE("apps/{id}")
+    suspend fun deleteApp(
+        @Path("id") id: Int
+    ): SuccessMessageResponse
+
+    @POST("apps/{id}/start")
+    suspend fun startApp(
+        @Path("id") id: Int
+    ): SuccessMessageResponse
+
+    @POST("apps/{id}/stop")
+    suspend fun stopApp(
+        @Path("id") id: Int
+    ): SuccessMessageResponse
+
+    @POST("apps/{id}/restart")
+    suspend fun restartApp(
+        @Path("id") id: Int
+    ): SuccessMessageResponse
+
+    @POST("apps/{id}/renew")
+    suspend fun renewApp(
+        @Path("id") id: Int,
+        @Body request: Map<String, Int>? = null
+    ): Map<String, Any>
+
+    @POST("apps/{id}/auto-renew")
+    suspend fun toggleAppAutoRenew(
+        @Path("id") id: Int,
+        @Body request: Map<String, Boolean>
+    ): SuccessMessageResponse
+
+    @GET("apps/eggs")
+    suspend fun getAppEggs(): ClientAppEggsResponse
+
+    @GET("apps/products")
+    suspend fun getAppProducts(): ClientAppProductsResponse
+
+    // ===================== BILLING / INVOICES =====================
+
+    @GET("invoices")
+    suspend fun getInvoices(): ClientInvoiceListResponse
+
+    @GET("invoices/{externalId}")
+    suspend fun getInvoiceDetail(
+        @Path("externalId") externalId: String
+    ): ClientInvoiceDetailResponse
+
+    @POST("checkout")
+    suspend fun checkout(
+        @Body request: Map<String, @JvmSuppressWildcards Any?>
+    ): ClientCheckoutResponse
+
+    // ===================== DASHBOARD =====================
+
+    @GET("client/dashboard-stats")
+    suspend fun getClientDashboardStats(): ClientDashboardStatsResponse
+
+    // ===================== UPLOAD =====================
+
+    @Multipart
+    @POST("upload")
+    suspend fun uploadImage(
+        @Part image: MultipartBody.Part
+    ): Map<String, Any>
 }

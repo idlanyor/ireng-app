@@ -90,7 +90,7 @@ fun AdminToolsScreen(
     val onValidateCoupon: (String?, Int, String?, Int?) -> Unit = { code, prodId, type, months -> viewModel.validateCoupon(code, prodId, type, months) }
     val onClearCouponValidation: () -> Unit = { viewModel.clearCouponValidation() }
 
-    Box(modifier = Modifier.fillMaxSize().background(SlateBackground)) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AnimatedContent(
             targetState = activeSubTool,
             transitionSpec = {
@@ -115,7 +115,7 @@ fun AdminToolsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { activeSubTool = null }) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = NeonCyan)
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -130,7 +130,7 @@ fun AdminToolsScreen(
                                 8 -> "Landing CMS & Settings"
                                 else -> ""
                             },
-                            color = NeutralWhite,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -178,7 +178,7 @@ fun ToolsGridMenu(onToolSelected: (Int) -> Unit) {
     ) {
         Text(
             text = "IRENGCLOUD SYSTEM UTILITIES",
-            color = StableCyan,
+            color = MaterialTheme.colorScheme.secondary,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.5.sp,
@@ -191,7 +191,7 @@ fun ToolsGridMenu(onToolSelected: (Int) -> Unit) {
                     title = "Users Account",
                     desc = "Manage balances, user credentials & limits",
                     icon = Icons.Default.Group,
-                    color = NeonCyan,
+                    color = MaterialTheme.colorScheme.primary,
                     onClick = { onToolSelected(1) }
                 )
             }
@@ -200,7 +200,7 @@ fun ToolsGridMenu(onToolSelected: (Int) -> Unit) {
                     title = "Promo Coupons",
                     desc = "Deploy discount coupons & scopes",
                     icon = Icons.Default.ConfirmationNumber,
-                    color = NeonIndigo,
+                    color = MaterialTheme.colorScheme.tertiary,
                     onClick = { onToolSelected(2) }
                 )
             }
@@ -233,7 +233,7 @@ fun ToolsGridMenu(onToolSelected: (Int) -> Unit) {
                     title = "Products List",
                     desc = "Hosting packages specifications reference",
                     icon = Icons.Default.ShoppingBag,
-                    color = StableCyan,
+                    color = MaterialTheme.colorScheme.secondary,
                     onClick = { onToolSelected(5) }
                 )
             }
@@ -242,7 +242,7 @@ fun ToolsGridMenu(onToolSelected: (Int) -> Unit) {
                     title = "LXC Edge & NAT",
                     desc = "Manage port forwards, node health & domains",
                     icon = Icons.Default.Lan,
-                    color = NeonCyan,
+                    color = MaterialTheme.colorScheme.primary,
                     onClick = { onToolSelected(6) }
                 )
             }
@@ -254,7 +254,7 @@ fun ToolsGridMenu(onToolSelected: (Int) -> Unit) {
                     title = "Blog Manager",
                     desc = "Write, edit, and publish blog posts",
                     icon = Icons.Default.Article,
-                    color = NeonIndigo,
+                    color = MaterialTheme.colorScheme.tertiary,
                     onClick = { onToolSelected(7) }
                 )
             }
@@ -283,9 +283,9 @@ fun ToolMenuCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Box(
@@ -297,9 +297,9 @@ fun ToolMenuCard(
                 Icon(icon, contentDescription = title, tint = color, modifier = Modifier.size(22.dp))
             }
             Spacer(modifier = Modifier.height(16.dp))
-            Text(text = title, color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(text = title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(6.dp))
-            Text(text = desc, color = NeutralMuted, fontSize = 11.sp, lineHeight = 15.sp)
+            Text(text = desc, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp)
         }
     }
 }
@@ -331,13 +331,13 @@ fun UsersToolView(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search client name / email...", color = NeutralMuted, fontSize = 12.sp) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = StableCyan) },
+                placeholder = { Text("Search client name / email...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.secondary) },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite,
-                    focusedBorderColor = NeonCyan, unfocusedBorderColor = SlateBorder,
-                    focusedContainerColor = SlateSurface, unfocusedContainerColor = SlateSurface
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface
                 ),
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp)
@@ -356,9 +356,9 @@ fun UsersToolView(
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(0.dp)
                 ) {
-                    Icon(Icons.Default.FileDownload, contentDescription = "Export Excel", tint = SlateBackground, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.FileDownload, contentDescription = "Export Excel", tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("EXPORT EXCEL", color = SlateBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("EXPORT EXCEL", color = MaterialTheme.colorScheme.background, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Button(
@@ -367,13 +367,13 @@ fun UsersToolView(
                         onImportUsersExcel(mockExcelPayload, "users_import.xlsx")
                     },
                     modifier = Modifier.weight(1f).height(36.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = StableCyan),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(0.dp)
                 ) {
-                    Icon(Icons.Default.FileUpload, contentDescription = "Import Excel", tint = SlateBackground, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.FileUpload, contentDescription = "Import Excel", tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("IMPORT EXCEL", color = SlateBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("IMPORT EXCEL", color = MaterialTheme.colorScheme.background, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -386,8 +386,8 @@ fun UsersToolView(
                 items(filtered) { user ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                        border = BorderStroke(1.dp, SlateBorder),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
@@ -397,16 +397,16 @@ fun UsersToolView(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text(text = user.name, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Text(text = user.email, color = NeutralMuted, fontSize = 10.sp)
+                                    Text(text = user.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text(text = user.email, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                                 }
                                 Box(
                                     modifier = Modifier.background(
-                                        if (user.role == "admin") WarningOrange.copy(alpha = 0.15f) else StableCyan.copy(alpha = 0.12f),
+                                        if (user.role == "admin") WarningOrange.copy(alpha = 0.15f) else MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
                                         RoundedCornerShape(6.dp)
                                     ).padding(horizontal = 6.dp, vertical = 3.dp)
                                 ) {
-                                    Text(text = user.role.uppercase(), color = if (user.role == "admin") WarningOrange else StableCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                    Text(text = user.role.uppercase(), color = if (user.role == "admin") WarningOrange else MaterialTheme.colorScheme.secondary, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
 
@@ -418,7 +418,7 @@ fun UsersToolView(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text(text = "ACC BALANCE", color = NeutralMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                    Text(text = "ACC BALANCE", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         text = currencyFormatter.format(user.balance),
                                         color = SuccessGreen,
@@ -431,15 +431,15 @@ fun UsersToolView(
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     IconButton(
                                         onClick = { selectedUserForBalance = user },
-                                        modifier = Modifier.size(32.dp).background(SlateSurfaceElevated, CircleShape)
+                                        modifier = Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                                     ) {
-                                        Icon(Icons.Default.AddCard, contentDescription = "Add Balance", tint = NeonCyan, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.AddCard, contentDescription = "Add Balance", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                                     }
                                     IconButton(
                                         onClick = { selectedUserForEdit = user },
-                                        modifier = Modifier.size(32.dp).background(SlateSurfaceElevated, CircleShape)
+                                        modifier = Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                                     ) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Edit User", tint = StableCyan, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Edit, contentDescription = "Edit User", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
                                     }
                                     IconButton(
                                         onClick = { onDeleteUser(user.id) },
@@ -458,8 +458,8 @@ fun UsersToolView(
         // Floating action create user
         FloatingActionButton(
             onClick = { showCreateUserDialog = true },
-            containerColor = NeonCyan,
-            contentColor = SlateBackground,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.background,
             shape = CircleShape,
             modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 20.dp)
         ) {
@@ -490,23 +490,23 @@ fun CreateUserDialog(onDismiss: () -> Unit, onCreate: (String, String, String, S
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Register Client Account", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Register Client Account", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email Address") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = whatsapp, onValueChange = { whatsapp = it }, label = { Text("WhatsApp (Optional)") }, placeholder = { Text("e.g. 62812345...") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email Address") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = whatsapp, onValueChange = { whatsapp = it }, label = { Text("WhatsApp (Optional)") }, placeholder = { Text("e.g. 62812345...") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
 
                 Column {
-                    Text("Account Role", color = NeutralMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("Account Role", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Row(modifier = Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf("client", "admin").forEach { r ->
                             val isSel = role == r
                             Box(
-                                modifier = Modifier.weight(1f).background(if (isSel) StableCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) NeonCyan else SlateBorder, RoundedCornerShape(8.dp)).clickable { role = r }.padding(vertical = 10.dp),
+                                modifier = Modifier.weight(1f).background(if (isSel) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).clickable { role = r }.padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = r.uppercase(), color = if (isSel) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(text = r.uppercase(), color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -514,12 +514,12 @@ fun CreateUserDialog(onDismiss: () -> Unit, onCreate: (String, String, String, S
             }
         },
         confirmButton = {
-            Button(onClick = { onCreate(name, email, role, whatsapp.ifBlank { null }); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = NeonCyan), enabled = name.isNotBlank() && email.isNotBlank()) {
-                Text("REGISTER", color = SlateBackground, fontWeight = FontWeight.Bold)
+            Button(onClick = { onCreate(name, email, role, whatsapp.ifBlank { null }); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary), enabled = name.isNotBlank() && email.isNotBlank()) {
+                Text("REGISTER", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = NeutralMuted) } },
-        containerColor = SlateSurface
+        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -532,21 +532,21 @@ fun EditUserDialog(user: ClientUserEntity, onDismiss: () -> Unit, onEdit: (Int, 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Client Details", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Edit Client Details", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email Address") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = whatsapp, onValueChange = { whatsapp = it }, label = { Text("WhatsApp") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Full Name") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email Address") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = whatsapp, onValueChange = { whatsapp = it }, label = { Text("WhatsApp") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
-            Button(onClick = { onEdit(user.id, name, email, role, whatsapp.ifBlank { null }); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = NeonCyan), enabled = name.isNotBlank() && email.isNotBlank()) {
-                Text("SAVE", color = SlateBackground, fontWeight = FontWeight.Bold)
+            Button(onClick = { onEdit(user.id, name, email, role, whatsapp.ifBlank { null }); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary), enabled = name.isNotBlank() && email.isNotBlank()) {
+                Text("SAVE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = NeutralMuted) } },
-        containerColor = SlateSurface
+        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -558,26 +558,26 @@ fun AdjustBalanceDialog(user: ClientUserEntity, onDismiss: () -> Unit, onConfirm
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Adjust User Balance", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Adjust User Balance", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(text = "User: ${user.name}", color = NeutralMuted, fontSize = 12.sp)
+                Text(text = "User: ${user.name}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf("credit", "debit").forEach { dir ->
                         val isSel = direction == dir
                         val isCredit = dir == "credit"
                         Box(
-                            modifier = Modifier.weight(1f).background(if (isSel) (if (isCredit) SuccessGreen.copy(alpha = 0.15f) else DangerRed.copy(alpha = 0.15f)) else SlateSurfaceElevated, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) (if (isCredit) SuccessGreen else DangerRed) else SlateBorder, RoundedCornerShape(8.dp)).clickable { direction = dir }.padding(vertical = 10.dp),
+                            modifier = Modifier.weight(1f).background(if (isSel) (if (isCredit) SuccessGreen.copy(alpha = 0.15f) else DangerRed.copy(alpha = 0.15f)) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) (if (isCredit) SuccessGreen else DangerRed) else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).clickable { direction = dir }.padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = if (isCredit) "CREDIT (+)" else "DEBIT (-)", color = if (isSel) (if (isCredit) SuccessGreen else DangerRed) else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(text = if (isCredit) "CREDIT (+)" else "DEBIT (-)", color = if (isSel) (if (isCredit) SuccessGreen else DangerRed) else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
-                OutlinedTextField(value = amountStr, onValueChange = { amountStr = it }, label = { Text("Amount (IDR)") }, placeholder = { Text("e.g. 50000") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Adjustment Reason") }, placeholder = { Text("e.g. Top up via bank transfer") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = amountStr, onValueChange = { amountStr = it }, label = { Text("Amount (IDR)") }, placeholder = { Text("e.g. 50000") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Adjustment Reason") }, placeholder = { Text("e.g. Top up via bank transfer") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
@@ -587,14 +587,14 @@ fun AdjustBalanceDialog(user: ClientUserEntity, onDismiss: () -> Unit, onConfirm
                     onConfirm(user.id, direction, amt, reason)
                     onDismiss()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 enabled = amountStr.toDoubleOrNull() != null && reason.isNotBlank()
             ) {
-                Text("APPLY", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text("APPLY", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = NeutralMuted) } },
-        containerColor = SlateSurface
+        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -620,8 +620,8 @@ fun CouponsToolView(
     Column(modifier = Modifier.fillMaxSize()) {
         Card(
             modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-            colors = CardDefaults.cardColors(containerColor = SlateSurfaceElevated),
-            border = BorderStroke(1.dp, SlateBorder)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Row(
@@ -631,7 +631,7 @@ fun CouponsToolView(
                 ) {
                     Text(
                         text = "COUPON VALIDATOR SANDBOX",
-                        color = NeonCyan,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -639,7 +639,7 @@ fun CouponsToolView(
                     Icon(
                         imageVector = if (showValidationSection) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = "Toggle validation",
-                        tint = NeonCyan,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -650,14 +650,14 @@ fun CouponsToolView(
                         value = couponCodeVal,
                         onValueChange = { couponCodeVal = it },
                         label = { Text("Coupon Code") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Text("Target Product", color = NeutralMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("Target Product", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold)
 
                     Spacer(modifier = Modifier.height(4.dp))
 
@@ -667,14 +667,14 @@ fun CouponsToolView(
                                 val isSel = selectedProductId == product.id
                                 Box(
                                     modifier = Modifier
-                                        .background(if (isSel) StableCyan.copy(alpha = 0.15f) else SlateSurface, RoundedCornerShape(6.dp))
-                                        .border(1.dp, if (isSel) NeonCyan else SlateBorder, RoundedCornerShape(6.dp))
+                                        .background(if (isSel) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface, RoundedCornerShape(6.dp))
+                                        .border(1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(6.dp))
                                         .clickable { selectedProductId = product.id }
                                         .padding(horizontal = 10.dp, vertical = 6.dp)
                                 ) {
                                     Text(
                                         text = "${product.name} (IDR ${product.price.toInt()})",
-                                        color = if (isSel) NeonCyan else NeutralWhite,
+                                        color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                         fontSize = 10.sp
                                     )
                                 }
@@ -692,11 +692,11 @@ fun CouponsToolView(
                                 }
                             },
                             modifier = Modifier.weight(1f).height(36.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(8.dp),
                             enabled = selectedProductId != null
                         ) {
-                            Text("VALIDATE", color = SlateBackground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("VALIDATE", color = MaterialTheme.colorScheme.background, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
 
                         val vResult = validationResult
@@ -720,19 +720,19 @@ fun CouponsToolView(
                     if (vResultForPreview != null) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Box(
-                            modifier = Modifier.fillMaxWidth().background(SlateSurface, RoundedCornerShape(8.dp)).padding(10.dp)
+                            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp)).padding(10.dp)
                         ) {
                             Column {
                                 Text(
                                     text = "Preview calculation:",
-                                    color = NeutralMuted,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "Original: IDR ${vResultForPreview.originalAmount.toInt()} | Discount: IDR ${vResultForPreview.discountAmount.toInt()}",
-                                    color = NeutralWhite,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 11.sp
                                 )
                                 Text(
@@ -751,7 +751,7 @@ fun CouponsToolView(
         Box(modifier = Modifier.weight(1f)) {
             if (coupons.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = "No discount coupons available.", color = NeutralMuted, fontSize = 13.sp)
+                    Text(text = "No discount coupons available.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 }
             } else {
                 LazyColumn(
@@ -763,8 +763,8 @@ fun CouponsToolView(
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = if (coupon.isActive) SlateSurface else SlateSurfaceElevated),
-                            border = if (coupon.isActive) null else BorderStroke(1.dp, SlateBorder)
+                            colors = CardDefaults.cardColors(containerColor = if (coupon.isActive) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant),
+                            border = if (coupon.isActive) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             Row(
                                 modifier = Modifier.padding(14.dp),
@@ -772,15 +772,15 @@ fun CouponsToolView(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(text = coupon.code, color = NeonCyan, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                        Text(text = coupon.code, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                         Box(
-                                            modifier = Modifier.padding(start = 10.dp).background(if (coupon.isActive) SuccessGreen.copy(alpha = 0.15f) else SlateBorder, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
+                                            modifier = Modifier.padding(start = 10.dp).background(if (coupon.isActive) SuccessGreen.copy(alpha = 0.15f) else MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
                                         ) {
-                                            Text(text = if (coupon.isActive) "Active" else "Expired", color = if (coupon.isActive) SuccessGreen else NeutralMuted, fontSize = 10.sp)
+                                            Text(text = if (coupon.isActive) "Active" else "Expired", color = if (coupon.isActive) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                                         }
                                     }
-                                    Text(text = coupon.description ?: "Discount code", color = NeutralMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-                                    Text(text = "Discount: ${coupon.value}${if (isPercent) "%" else " IDR"} (${coupon.scope ?: "all"} plans)", color = NeutralWhite, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                                    Text(text = coupon.description ?: "Discount code", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                                    Text(text = "Discount: ${coupon.value}${if (isPercent) "%" else " IDR"} (${coupon.scope ?: "all"} plans)", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
                                 }
                                 IconButton(onClick = { onDeleteCoupon(coupon.id) }) {
                                     Icon(imageVector = Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed)
@@ -794,7 +794,7 @@ fun CouponsToolView(
             FloatingActionButton(
                 onClick = { showCreateCouponDialog = true },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-                containerColor = NeonIndigo,
+                containerColor = MaterialTheme.colorScheme.tertiary,
                 contentColor = Color.White
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Add Coupon")
@@ -811,8 +811,8 @@ fun CouponsToolView(
 fun FloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = NeonCyan,
-    contentColor: Color = SlateBackground,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.background,
     shape: androidx.compose.ui.graphics.Shape = CircleShape,
     content: @Composable () -> Unit
 ) {
@@ -838,22 +838,22 @@ fun CreateCouponDialog(onDismiss: () -> Unit, onCreate: (String, String, String,
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Generate Discount Coupon", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Generate Discount Coupon", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text("Coupon Code (e.g. SAVE30)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text("Coupon Code (e.g. SAVE30)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf("percent", "fixed").forEach { t ->
                         val isSel = type == t
                         Box(
-                            modifier = Modifier.weight(1f).background(if (isSel) StableCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) NeonCyan else SlateBorder, RoundedCornerShape(8.dp)).clickable { type = t }.padding(vertical = 10.dp),
+                            modifier = Modifier.weight(1f).background(if (isSel) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).clickable { type = t }.padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = t.uppercase(), color = if (isSel) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(text = t.uppercase(), color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -862,25 +862,25 @@ fun CreateCouponDialog(onDismiss: () -> Unit, onCreate: (String, String, String,
                     listOf("all", "lxc", "kvm").forEach { sc ->
                         val isSel = scope == sc
                         Box(
-                            modifier = Modifier.weight(1f).background(if (isSel) StableCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) NeonCyan else SlateBorder, RoundedCornerShape(8.dp)).clickable { scope = sc }.padding(vertical = 10.dp),
+                            modifier = Modifier.weight(1f).background(if (isSel) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).border(1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).clickable { scope = sc }.padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = sc.uppercase(), color = if (isSel) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(text = sc.uppercase(), color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
-                OutlinedTextField(value = valueStr, onValueChange = { valueStr = it }, label = { Text(if (type == "percent") "Discount Value (%)" else "Fixed Value (IDR)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Short Description") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = valueStr, onValueChange = { valueStr = it }, label = { Text(if (type == "percent") "Discount Value (%)" else "Fixed Value (IDR)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Short Description") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
             }
         },
         confirmButton = {
-            Button(onClick = { onCreate(code, type, scope, valueStr.toDoubleOrNull() ?: 0.0, description.ifBlank { null }); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = NeonCyan), enabled = code.isNotBlank() && valueStr.toDoubleOrNull() != null) {
-                Text("CREATE", color = SlateBackground, fontWeight = FontWeight.Bold)
+            Button(onClick = { onCreate(code, type, scope, valueStr.toDoubleOrNull() ?: 0.0, description.ifBlank { null }); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary), enabled = code.isNotBlank() && valueStr.toDoubleOrNull() != null) {
+                Text("CREATE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = NeutralMuted) } },
-        containerColor = SlateSurface
+        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -899,7 +899,7 @@ fun TicketsToolView(
         // Tickets List
         if (tickets.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No support tickets currently logged.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No support tickets currently logged.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -909,8 +909,8 @@ fun TicketsToolView(
 
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { selectedTicket = ticket },
-                        colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                        border = BorderStroke(1.dp, if (isPendingAdmin) NeonCyan.copy(alpha = 0.4f) else SlateBorder)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, if (isPendingAdmin) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outline)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(
@@ -920,7 +920,7 @@ fun TicketsToolView(
                             ) {
                                 Text(
                                     text = ticket.externalId,
-                                    color = StableCyan,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = FontFamily.Monospace
@@ -928,7 +928,7 @@ fun TicketsToolView(
                                 Box(
                                     modifier = Modifier.background(
                                         when {
-                                            isClosed -> SlateBorder
+                                            isClosed -> MaterialTheme.colorScheme.outline
                                             isPendingAdmin -> DangerRed.copy(alpha = 0.15f)
                                             else -> SuccessGreen.copy(alpha = 0.15f)
                                         },
@@ -938,7 +938,7 @@ fun TicketsToolView(
                                     Text(
                                         text = ticket.status.uppercase(),
                                         color = when {
-                                            isClosed -> NeutralMuted
+                                            isClosed -> MaterialTheme.colorScheme.onSurfaceVariant
                                             isPendingAdmin -> DangerRed
                                             else -> SuccessGreen
                                         },
@@ -950,17 +950,17 @@ fun TicketsToolView(
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            Text(text = ticket.subject, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(text = "From: ${ticket.user?.name ?: "Client"} • Category: ${ticket.category.uppercase()}", color = NeutralMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                            Text(text = ticket.subject, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(text = "From: ${ticket.user?.name ?: "Client"} • Category: ${ticket.category.uppercase()}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
 
                             if (ticket.contextLabel != null) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(top = 8.dp).background(SlateSurfaceElevated, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(top = 8.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 3.dp)
                                 ) {
-                                    Icon(Icons.Default.Terminal, contentDescription = "Terminal Context", tint = StableCyan, modifier = Modifier.size(10.dp))
+                                    Icon(Icons.Default.Terminal, contentDescription = "Terminal Context", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(10.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(text = ticket.contextLabel, color = NeutralWhite, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+                                    Text(text = ticket.contextLabel, color = MaterialTheme.colorScheme.onSurface, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
                                 }
                             }
                         }
@@ -975,17 +975,17 @@ fun TicketsToolView(
         Column(modifier = Modifier.fillMaxSize()) {
             // Internal Header
             Row(
-                modifier = Modifier.fillMaxWidth().background(SlateSurface, RoundedCornerShape(12.dp)).padding(10.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconButton(onClick = { selectedTicket = null }) {
-                    Icon(Icons.Default.Close, contentDescription = "Close chat", tint = NeutralMuted)
+                    Icon(Icons.Default.Close, contentDescription = "Close chat", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
 
                 Text(
                     text = activeTicket.externalId,
-                    color = StableCyan,
+                    color = MaterialTheme.colorScheme.secondary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace
@@ -1011,11 +1011,11 @@ fun TicketsToolView(
                 // Initial message or subject description
                 item {
                     Box(
-                        modifier = Modifier.fillMaxWidth().background(SlateSurfaceElevated, RoundedCornerShape(10.dp)).padding(12.dp)
+                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(12.dp)
                     ) {
                         Column {
-                            Text(text = "TICKET SUBJECT:", color = NeutralMuted, fontSize = 8.sp, fontWeight = FontWeight.Bold)
-                            Text(text = activeTicket.subject, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                            Text(text = "TICKET SUBJECT:", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                            Text(text = activeTicket.subject, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
                             Text(text = "Priority Level: ${activeTicket.priority.uppercase()}", color = WarningOrange, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
@@ -1031,9 +1031,9 @@ fun TicketsToolView(
                         Card(
                             modifier = Modifier.fillMaxWidth(0.85f),
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isAdmin) NeonIndigo.copy(alpha = 0.15f) else SlateSurface
+                                containerColor = if (isAdmin) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface
                             ),
-                            border = BorderStroke(1.dp, if (isAdmin) NeonIndigo.copy(alpha = 0.3f) else SlateBorder)
+                            border = BorderStroke(1.dp, if (isAdmin) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f) else MaterialTheme.colorScheme.outline)
                         ) {
                             Column(modifier = Modifier.padding(10.dp)) {
                                 Row(
@@ -1043,17 +1043,17 @@ fun TicketsToolView(
                                 ) {
                                     Text(
                                         text = if (isAdmin) "Admin Support" else (r.user?.name ?: "Client Owner"),
-                                        color = if (isAdmin) NeonIndigo else StableCyan,
+                                        color = if (isAdmin) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Text(text = r.createdAt.substringAfter(" "), color = NeutralMuted, fontSize = 9.sp)
+                                    Text(text = r.createdAt.substringAfter(" "), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                                 }
-                                Text(text = r.message, color = NeutralWhite, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                                Text(text = r.message, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
 
                                 if (r.attachmentName != null) {
                                     Row(
-                                        modifier = Modifier.padding(top = 8.dp).background(SlateBackground, RoundedCornerShape(6.dp)).padding(8.dp),
+                                        modifier = Modifier.padding(top = 8.dp).background(MaterialTheme.colorScheme.background, RoundedCornerShape(6.dp)).padding(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(Icons.Default.AttachFile, contentDescription = "Proof", tint = WarningOrange, modifier = Modifier.size(12.dp))
@@ -1076,12 +1076,12 @@ fun TicketsToolView(
                 OutlinedTextField(
                     value = replyMessage,
                     onValueChange = { replyMessage = it },
-                    placeholder = { Text("Write response comment...", color = NeutralMuted, fontSize = 13.sp) },
+                    placeholder = { Text("Write response comment...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) },
                     modifier = Modifier.weight(1f),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite,
-                        focusedBorderColor = NeonCyan, unfocusedBorderColor = SlateBorder,
-                        focusedContainerColor = SlateSurface, unfocusedContainerColor = SlateSurface
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface
                     ),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
@@ -1094,10 +1094,10 @@ fun TicketsToolView(
                             replyMessage = ""
                         }
                     },
-                    modifier = Modifier.size(46.dp).background(NeonCyan, CircleShape),
+                    modifier = Modifier.size(46.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
                     enabled = replyMessage.isNotBlank()
                 ) {
-                    Icon(Icons.Default.Send, contentDescription = "Send", tint = SlateBackground)
+                    Icon(Icons.Default.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.background)
                 }
             }
         }
@@ -1123,20 +1123,20 @@ fun BackupsToolView(
                 colors = ButtonDefaults.buttonColors(containerColor = WarningOrange),
                 shape = RoundedCornerShape(10.dp)
             ) {
-                Icon(Icons.Default.Storage, contentDescription = "Backup", tint = SlateBackground)
+                Icon(Icons.Default.Storage, contentDescription = "Backup", tint = MaterialTheme.colorScheme.background)
                 Spacer(modifier = Modifier.width(10.dp))
-                Text("TRIGGER NEW DATABASE BACKUP", color = SlateBackground, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
+                Text("TRIGGER NEW DATABASE BACKUP", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(text = "HISTORIC SQL DUMPS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text(text = "HISTORIC SQL DUMPS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
 
             Spacer(modifier = Modifier.height(10.dp))
 
             if (backups.isEmpty()) {
                 Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text("No SQL backup snapshots found.", color = NeutralMuted, fontSize = 13.sp)
+                    Text("No SQL backup snapshots found.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 }
             } else {
                 LazyColumn(
@@ -1149,8 +1149,8 @@ fun BackupsToolView(
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                            border = BorderStroke(1.dp, SlateBorder)
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1159,14 +1159,14 @@ fun BackupsToolView(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = backup.filename,
-                                            color = NeutralWhite,
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             fontFamily = FontFamily.Monospace
                                         )
                                         Text(
                                             text = "Created: ${backup.createdAt} • Size: $sizeMb",
-                                            color = NeutralMuted,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 11.sp
                                         )
                                     }
@@ -1193,13 +1193,13 @@ fun BackupsToolView(
                                     Button(
                                         onClick = { onDownload(backup.filename) },
                                         modifier = Modifier.weight(1f).height(34.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = StableCyan.copy(alpha = 0.15f)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)),
                                         shape = RoundedCornerShape(6.dp),
                                         contentPadding = PaddingValues(0.dp)
                                     ) {
-                                        Icon(Icons.Default.Download, contentDescription = "Download", tint = StableCyan, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Download, contentDescription = "Download", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Download", color = StableCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("Download", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
 
                                     Button(
@@ -1262,12 +1262,12 @@ fun ProductsToolView(
                 showProductDialog = true
             },
             modifier = Modifier.fillMaxWidth().height(42.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(10.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Add Product", tint = SlateBackground)
+            Icon(Icons.Default.Add, contentDescription = "Add Product", tint = MaterialTheme.colorScheme.background)
             Spacer(modifier = Modifier.width(10.dp))
-            Text("CREATE NEW HOSTING PLAN", color = SlateBackground, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
+            Text("CREATE NEW HOSTING PLAN", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontSize = 12.sp)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -1281,15 +1281,15 @@ fun ProductsToolView(
                 val isSelected = selectedCategoryFilter == cat
                 Box(
                     modifier = Modifier
-                        .background(if (isSelected) NeonCyan.copy(alpha = 0.15f) else SlateSurface, RoundedCornerShape(20.dp))
-                        .border(1.dp, if (isSelected) NeonCyan else SlateBorder, RoundedCornerShape(20.dp))
+                        .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+                        .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
                         .clickable { selectedCategoryFilter = cat }
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = cat.uppercase(),
-                        color = if (isSelected) NeonCyan else NeutralMuted,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1302,7 +1302,7 @@ fun ProductsToolView(
         // Products List
         if (itemsToDisplay.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Text("No products match the selected category.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No products match the selected category.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         } else {
             LazyColumn(
@@ -1313,8 +1313,8 @@ fun ProductsToolView(
                 items(itemsToDisplay) { plan ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = if (plan.isActive) SlateSurface else SlateSurfaceElevated),
-                        border = BorderStroke(1.dp, if (plan.isActive) SlateBorder else SlateBorder.copy(alpha = 0.5f))
+                        colors = CardDefaults.cardColors(containerColor = if (plan.isActive) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant),
+                        border = BorderStroke(1.dp, if (plan.isActive) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1322,7 +1322,7 @@ fun ProductsToolView(
                                     modifier = Modifier
                                         .size(36.dp)
                                         .background(
-                                            if (plan.category == "lxc" || plan.category == "lxc_nat") StableCyan.copy(alpha = 0.12f) else NeonIndigo.copy(alpha = 0.12f),
+                                            if (plan.category == "lxc" || plan.category == "lxc_nat") MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
                                             RoundedCornerShape(8.dp)
                                         ),
                                     contentAlignment = Alignment.Center
@@ -1330,7 +1330,7 @@ fun ProductsToolView(
                                     Icon(
                                         imageVector = if (plan.category == "lxc" || plan.category == "lxc_nat") Icons.Default.Layers else Icons.Default.DeveloperBoard,
                                         contentDescription = plan.category,
-                                        tint = if (plan.category == "lxc" || plan.category == "lxc_nat") NeonCyan else NeonIndigo,
+                                        tint = if (plan.category == "lxc" || plan.category == "lxc_nat") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -1339,7 +1339,7 @@ fun ProductsToolView(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(text = plan.name, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Text(text = plan.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                         if (!plan.isActive) {
                                             Box(
                                                 modifier = Modifier.padding(start = 8.dp).background(DangerRed.copy(alpha = 0.15f), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
@@ -1350,7 +1350,7 @@ fun ProductsToolView(
                                     }
                                     Text(
                                         text = "Category: ${plan.category.uppercase()} • Stock: ${plan.stock ?: "Unlim"}",
-                                        color = NeutralMuted,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 11.sp,
                                         modifier = Modifier.padding(top = 2.dp)
                                     )
@@ -1364,12 +1364,12 @@ fun ProductsToolView(
                                         fontWeight = FontWeight.Bold,
                                         fontFamily = FontFamily.Monospace
                                     )
-                                    Text(text = "/ Month", color = NeutralMuted, fontSize = 9.sp, modifier = Modifier.padding(top = 1.dp))
+                                    Text(text = "/ Month", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, modifier = Modifier.padding(top = 1.dp))
                                 }
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))
-                            Divider(color = SlateBorder.copy(alpha = 0.5f), thickness = 1.dp)
+                            Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), thickness = 1.dp)
                             Spacer(modifier = Modifier.height(10.dp))
 
                             Row(
@@ -1379,14 +1379,14 @@ fun ProductsToolView(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "CPU: ${plan.cpu} Cores • RAM: ${plan.memory} MB • SSD: ${plan.disk} GB",
-                                        color = NeutralWhite.copy(alpha = 0.9f),
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium
                                     )
                                     if (!plan.description.isNullOrBlank()) {
                                         Text(
                                             text = plan.description,
-                                            color = NeutralMuted,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 10.sp,
                                             modifier = Modifier.padding(top = 2.dp)
                                         )
@@ -1399,9 +1399,9 @@ fun ProductsToolView(
                                             selectedProductForEdit = plan
                                             showProductDialog = true
                                         },
-                                        modifier = Modifier.size(32.dp).background(SlateSurfaceElevated, CircleShape)
+                                        modifier = Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                                     ) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = NeonCyan, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                                     }
 
                                     IconButton(
@@ -1474,7 +1474,7 @@ fun ProductFormDialog(
         title = {
             Text(
                 text = if (product == null) "Create Hosting Plan" else "Edit Hosting Plan",
-                color = NeutralWhite,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -1492,13 +1492,13 @@ fun ProductFormDialog(
                     onValueChange = { name = it },
                     label = { Text("Plan Name") },
                     placeholder = { Text("e.g. LXC Standard SG") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 // Category Chips
-                Text("Category", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Category", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1507,13 +1507,13 @@ fun ProductFormDialog(
                         val isSelected = category == cat
                         Box(
                             modifier = Modifier
-                                .background(if (isSelected) NeonCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                .border(1.dp, if (isSelected) NeonCyan else SlateBorder, RoundedCornerShape(8.dp))
+                                .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                 .clickable { category = cat }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(text = cat.uppercase(), color = if (isSelected) NeonCyan else NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(text = cat.uppercase(), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -1524,7 +1524,7 @@ fun ProductFormDialog(
                     onValueChange = { priceStr = it },
                     label = { Text("Price (IDR / Month)") },
                     placeholder = { Text("e.g. 35000") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1535,7 +1535,7 @@ fun ProductFormDialog(
                         value = cpuStr,
                         onValueChange = { cpuStr = it },
                         label = { Text("CPU (Cores)") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -1543,7 +1543,7 @@ fun ProductFormDialog(
                         value = memoryStr,
                         onValueChange = { memoryStr = it },
                         label = { Text("RAM (MB)") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.weight(1.2f)
                     )
@@ -1555,7 +1555,7 @@ fun ProductFormDialog(
                         value = diskStr,
                         onValueChange = { diskStr = it },
                         label = { Text("SSD (GB)") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -1563,7 +1563,7 @@ fun ProductFormDialog(
                         value = stockStr,
                         onValueChange = { stockStr = it },
                         label = { Text("Stock") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.weight(1.2f)
                     )
@@ -1575,7 +1575,7 @@ fun ProductFormDialog(
                         value = portspeed,
                         onValueChange = { portspeed = it },
                         label = { Text("Network Speed") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -1583,7 +1583,7 @@ fun ProductFormDialog(
                         value = bandwidth,
                         onValueChange = { bandwidth = it },
                         label = { Text("Bandwidth") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
@@ -1595,7 +1595,7 @@ fun ProductFormDialog(
                     onValueChange = { description = it },
                     label = { Text("Description") },
                     placeholder = { Text("Brief plan features details") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = false,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth()
@@ -1607,11 +1607,11 @@ fun ProductFormDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Enable Plan Status", color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("Enable Plan Status", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Switch(
                         checked = isActive,
                         onCheckedChange = { isActive = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = NeonCyan, checkedTrackColor = NeonCyan.copy(alpha = 0.3f))
+                        colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colorScheme.primary, checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
                     )
                 }
             }
@@ -1641,18 +1641,18 @@ fun ProductFormDialog(
                         isActive
                     )
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 enabled = name.isNotBlank() && priceStr.toDoubleOrNull() != null
             ) {
-                Text("SAVE", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text("SAVE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -1705,7 +1705,7 @@ fun LxcNetworkingToolView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(SlateSurface, RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
                 .padding(3.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
@@ -1716,14 +1716,14 @@ fun LxcNetworkingToolView(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) SlateSurfaceElevated else Color.Transparent)
+                        .background(if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
                         .clickable { networkTab = index }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = label,
-                        color = if (isSelected) NeonCyan else NeutralMuted,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -1747,24 +1747,24 @@ fun LxcNetworkingToolView(
                         Button(
                             onClick = onRefreshNodeHealth,
                             modifier = Modifier.weight(1f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SlateSurfaceElevated),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Reprobe", tint = NeonCyan, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Refresh, contentDescription = "Reprobe", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Reprobe Health", color = NeutralWhite, fontSize = 11.sp)
+                            Text("Reprobe Health", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
                         }
 
                         Button(
                             onClick = onSyncSshPorts,
                             modifier = Modifier.weight(1.2f).height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = StableCyan.copy(alpha = 0.15f)),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.4f))
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
                         ) {
-                            Icon(Icons.Default.CloudSync, contentDescription = "Sync", tint = NeonCyan, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.CloudSync, contentDescription = "Sync", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Sync SSH Ports", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Sync SSH Ports", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -1772,7 +1772,7 @@ fun LxcNetworkingToolView(
 
                     if (nodesList.isEmpty()) {
                         Box(modifier = Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = NeonCyan)
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     } else {
                         nodesList.forEach { node ->
@@ -1785,9 +1785,9 @@ fun LxcNetworkingToolView(
 
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                 shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.dp, if (online) SlateBorder else DangerRed.copy(alpha = 0.4f))
+                                border = BorderStroke(1.dp, if (online) MaterialTheme.colorScheme.outline else DangerRed.copy(alpha = 0.4f))
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
                                     Row(
@@ -1802,7 +1802,7 @@ fun LxcNetworkingToolView(
                                                     .background(if (online) SuccessGreen else DangerRed, CircleShape)
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
-                                            Text(text = name, color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                            Text(text = name, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                         }
 
                                         Box(
@@ -1824,7 +1824,7 @@ fun LxcNetworkingToolView(
                                     }
 
                                     Spacer(modifier = Modifier.height(12.dp))
-                                    Divider(color = SlateBorder.copy(alpha = 0.5f))
+                                    Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
                                     Spacer(modifier = Modifier.height(12.dp))
 
                                     Row(
@@ -1832,18 +1832,18 @@ fun LxcNetworkingToolView(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Column {
-                                            Text("Ping Latency", color = NeutralMuted, fontSize = 10.sp)
-                                            Text(latency, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text("Ping Latency", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                            Text(latency, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
 
                                         Column {
-                                            Text("Active Uptime", color = NeutralMuted, fontSize = 10.sp)
-                                            Text(uptime, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text("Active Uptime", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                            Text(uptime, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
 
                                         Column {
-                                            Text("Containers", color = NeutralMuted, fontSize = 10.sp)
-                                            Text("$containers active", color = NeonCyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text("Containers", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                                            Text("$containers active", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -1861,18 +1861,18 @@ fun LxcNetworkingToolView(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("ACTIVE NAT REDIRECTS", color = NeutralMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text("ACTIVE NAT REDIRECTS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
 
                         Button(
                             onClick = { showAddForwardDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp),
                             modifier = Modifier.height(32.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "Add Forward", tint = SlateBackground, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Add, contentDescription = "Add Forward", tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("DEPLOY NAT", color = SlateBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("DEPLOY NAT", color = MaterialTheme.colorScheme.background, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -1880,7 +1880,7 @@ fun LxcNetworkingToolView(
 
                     if (forwardsList.isEmpty()) {
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                            Text("No NAT rules loaded.", color = NeutralMuted, fontSize = 12.sp)
+                            Text("No NAT rules loaded.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         }
                     } else {
                         LazyColumn(
@@ -1900,9 +1900,9 @@ fun LxcNetworkingToolView(
 
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, if (authorized) SlateBorder else DangerRed.copy(alpha = 0.5f))
+                                    border = BorderStroke(1.dp, if (authorized) MaterialTheme.colorScheme.outline else DangerRed.copy(alpha = 0.5f))
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Row(
@@ -1911,11 +1911,11 @@ fun LxcNetworkingToolView(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Default.Router, contentDescription = "NAT", tint = if (authorized) NeonCyan else DangerRed, modifier = Modifier.size(16.dp))
+                                                Icon(Icons.Default.Router, contentDescription = "NAT", tint = if (authorized) MaterialTheme.colorScheme.primary else DangerRed, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
                                                     text = ":$extPort → $intIp:$intPort",
-                                                    color = NeutralWhite,
+                                                    color = MaterialTheme.colorScheme.onSurface,
                                                     fontFamily = FontFamily.Monospace,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
@@ -1941,7 +1941,7 @@ fun LxcNetworkingToolView(
                                         }
 
                                         Spacer(modifier = Modifier.height(6.dp))
-                                        Text(text = "Node: $node • Proto: ${proto.uppercase()} • $desc", color = NeutralMuted, fontSize = 10.sp)
+                                        Text(text = "Node: $node • Proto: ${proto.uppercase()} • $desc", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
 
                                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -1967,25 +1967,25 @@ fun LxcNetworkingToolView(
 
                                                 Button(
                                                     onClick = { mappingForwardRule = rule },
-                                                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                                     modifier = Modifier.height(28.dp),
                                                     shape = RoundedCornerShape(6.dp),
                                                     contentPadding = PaddingValues(horizontal = 10.dp)
                                                 ) {
-                                                    Text("Map Client", color = SlateBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                    Text("Map Client", color = MaterialTheme.colorScheme.background, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                                 }
                                             } else {
                                                 // Synced rule action - reconcile
                                                 OutlinedButton(
                                                     onClick = { onReconcilePortForward(id) },
-                                                    border = BorderStroke(1.dp, SlateBorder),
+                                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                                     shape = RoundedCornerShape(6.dp),
                                                     modifier = Modifier.height(28.dp),
                                                     contentPadding = PaddingValues(horizontal = 10.dp)
                                                 ) {
                                                     Icon(Icons.Default.Sync, contentDescription = "Reload", tint = SuccessGreen, modifier = Modifier.size(12.dp))
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text("Reload Live Rules", color = NeutralWhite, fontSize = 10.sp)
+                                                    Text("Reload Live Rules", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp)
                                                 }
                                             }
                                         }
@@ -2005,18 +2005,18 @@ fun LxcNetworkingToolView(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("ACTIVE NGINX REVERSE PROXIES", color = NeutralMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text("ACTIVE NGINX REVERSE PROXIES", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
 
                         Button(
                             onClick = { showAddDomainDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp),
                             modifier = Modifier.height(32.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "Add Domain", tint = SlateBackground, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Add, contentDescription = "Add Domain", tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("DEPLOY VHOST", color = SlateBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("DEPLOY VHOST", color = MaterialTheme.colorScheme.background, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -2024,7 +2024,7 @@ fun LxcNetworkingToolView(
 
                     if (domainsList.isEmpty()) {
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                            Text("No reverse domains loaded.", color = NeutralMuted, fontSize = 12.sp)
+                            Text("No reverse domains loaded.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         }
                     } else {
                         LazyColumn(
@@ -2042,9 +2042,9 @@ fun LxcNetworkingToolView(
 
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, if (authorized) SlateBorder else DangerRed.copy(alpha = 0.5f))
+                                    border = BorderStroke(1.dp, if (authorized) MaterialTheme.colorScheme.outline else DangerRed.copy(alpha = 0.5f))
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Row(
@@ -2053,11 +2053,11 @@ fun LxcNetworkingToolView(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Default.Dns, contentDescription = "Domain", tint = if (authorized) NeonCyan else DangerRed, modifier = Modifier.size(16.dp))
+                                                Icon(Icons.Default.Dns, contentDescription = "Domain", tint = if (authorized) MaterialTheme.colorScheme.primary else DangerRed, modifier = Modifier.size(16.dp))
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
                                                     text = domain,
-                                                    color = NeutralWhite,
+                                                    color = MaterialTheme.colorScheme.onSurface,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
@@ -2082,7 +2082,7 @@ fun LxcNetworkingToolView(
                                         }
 
                                         Spacer(modifier = Modifier.height(6.dp))
-                                        Text(text = "Node: $node • Proxying to: $intIp:$intPort", color = NeutralMuted, fontSize = 10.sp)
+                                        Text(text = "Node: $node • Proxying to: $intIp:$intPort", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
 
                                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -2108,25 +2108,25 @@ fun LxcNetworkingToolView(
 
                                                 Button(
                                                     onClick = { mappingDomainRule = rule },
-                                                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                                     modifier = Modifier.height(28.dp),
                                                     shape = RoundedCornerShape(6.dp),
                                                     contentPadding = PaddingValues(horizontal = 10.dp)
                                                 ) {
-                                                    Text("Map Client", color = SlateBackground, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                                    Text("Map Client", color = MaterialTheme.colorScheme.background, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                                 }
                                             } else {
                                                 // Synced rule action - reconcile
                                                 OutlinedButton(
                                                     onClick = { onReconcileDomain(id) },
-                                                    border = BorderStroke(1.dp, SlateBorder),
+                                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                                     shape = RoundedCornerShape(6.dp),
                                                     modifier = Modifier.height(28.dp),
                                                     contentPadding = PaddingValues(horizontal = 10.dp)
                                                 ) {
                                                     Icon(Icons.Default.Sync, contentDescription = "Reload", tint = SuccessGreen, modifier = Modifier.size(12.dp))
                                                     Spacer(modifier = Modifier.width(4.dp))
-                                                    Text("Reload Vhost", color = NeutralWhite, fontSize = 10.sp)
+                                                    Text("Reload Vhost", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp)
                                                 }
                                             }
                                         }
@@ -2217,7 +2217,7 @@ fun CreatePortForwardDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Deploy Edge NAT Mapping", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Deploy Edge NAT Mapping", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -2225,7 +2225,7 @@ fun CreatePortForwardDialog(
             ) {
                 // Select Node
                 Column {
-                    Text("Proxmox Edge Router Node", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Proxmox Edge Router Node", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
                     val nodes = listOf("antidonasi-node4", "irengcloud-node1")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2233,13 +2233,13 @@ fun CreatePortForwardDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(if (selectedNode == node) StableCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                    .border(1.dp, if (selectedNode == node) NeonCyan else SlateBorder, RoundedCornerShape(8.dp))
+                                    .background(if (selectedNode == node) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                    .border(1.dp, if (selectedNode == node) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                     .clickable { selectedNode = node }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = node.replace("irengcloud-", ""), color = if (selectedNode == node) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(text = node.replace("irengcloud-", ""), color = if (selectedNode == node) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -2247,7 +2247,7 @@ fun CreatePortForwardDialog(
 
                 // Protocol
                 Column {
-                    Text("Protocol", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Protocol", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("tcp", "udp").forEach { proto ->
@@ -2255,13 +2255,13 @@ fun CreatePortForwardDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(if (isSelected) StableCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                    .border(1.dp, if (isSelected) NeonCyan else SlateBorder, RoundedCornerShape(8.dp))
+                                    .background(if (isSelected) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                    .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                     .clickable { protocol = proto }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = proto.uppercase(), color = if (isSelected) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(text = proto.uppercase(), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -2272,7 +2272,7 @@ fun CreatePortForwardDialog(
                     onValueChange = { externalPortStr = it },
                     label = { Text("External Edge Port") },
                     placeholder = { Text("e.g. 22025") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -2282,7 +2282,7 @@ fun CreatePortForwardDialog(
                     onValueChange = { internalIp = it },
                     label = { Text("Container Private IP") },
                     placeholder = { Text("e.g. 10.10.10.125") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -2292,7 +2292,7 @@ fun CreatePortForwardDialog(
                     onValueChange = { internalPortStr = it },
                     label = { Text("Internal Destination Port") },
                     placeholder = { Text("e.g. 22") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -2301,30 +2301,30 @@ fun CreatePortForwardDialog(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("Rule Description (Optional)") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 // Select Owner client
                 Column {
-                    Text("Associate Owner Client", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Associate Owner Client", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, SlateBorder, RoundedCornerShape(8.dp)).background(SlateSurfaceElevated)) {
+                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
                         LazyColumn {
                             items(users) { u ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(if (selectedUserId == u.id) StableCyan.copy(alpha = 0.12f) else Color.Transparent)
+                                        .background(if (selectedUserId == u.id) MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else Color.Transparent)
                                         .clickable { selectedUserId = u.id }
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(text = u.name, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text(text = "ID: ${u.id}", color = NeutralMuted, fontSize = 11.sp)
+                                    Text(text = u.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                    Text(text = "ID: ${u.id}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                                 }
-                                Divider(color = SlateBorder)
+                                Divider(color = MaterialTheme.colorScheme.outline)
                             }
                         }
                     }
@@ -2338,18 +2338,18 @@ fun CreatePortForwardDialog(
                     val intPort = internalPortStr.toIntOrNull() ?: 22
                     onDeploy(selectedNode, protocol, ext, internalIp, intPort, selectedUserId, description.ifBlank { null })
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 enabled = externalPortStr.isNotBlank() && internalIp.isNotBlank() && internalPortStr.isNotBlank()
             ) {
-                Text("DEPLOY NAT", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text("DEPLOY NAT", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -2367,7 +2367,7 @@ fun CreateDomainProxyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Deploy Nginx Domain Reverse Proxy", color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Deploy Nginx Domain Reverse Proxy", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -2375,7 +2375,7 @@ fun CreateDomainProxyDialog(
             ) {
                 // Select Node
                 Column {
-                    Text("Nginx Edge Node Provider", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Nginx Edge Node Provider", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
                     val nodes = listOf("antidonasi-node4", "irengcloud-node1")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2383,13 +2383,13 @@ fun CreateDomainProxyDialog(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(if (selectedNode == node) StableCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                    .border(1.dp, if (selectedNode == node) NeonCyan else SlateBorder, RoundedCornerShape(8.dp))
+                                    .background(if (selectedNode == node) MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                    .border(1.dp, if (selectedNode == node) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                     .clickable { selectedNode = node }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(text = node.replace("irengcloud-", ""), color = if (selectedNode == node) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(text = node.replace("irengcloud-", ""), color = if (selectedNode == node) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -2400,7 +2400,7 @@ fun CreateDomainProxyDialog(
                     onValueChange = { domain = it },
                     label = { Text("Domain Name (vhost)") },
                     placeholder = { Text("e.g. app.mycustomer.id") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -2410,7 +2410,7 @@ fun CreateDomainProxyDialog(
                     onValueChange = { internalIp = it },
                     label = { Text("Container Private IP") },
                     placeholder = { Text("e.g. 10.10.10.105") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -2419,30 +2419,30 @@ fun CreateDomainProxyDialog(
                     value = internalPortStr,
                     onValueChange = { internalPortStr = it },
                     label = { Text("Container Port") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 // Select Owner client
                 Column {
-                    Text("Associate Owner Client", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Associate Owner Client", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, SlateBorder, RoundedCornerShape(8.dp)).background(SlateSurfaceElevated)) {
+                    Box(modifier = Modifier.fillMaxWidth().height(100.dp).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
                         LazyColumn {
                             items(users) { u ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(if (selectedUserId == u.id) StableCyan.copy(alpha = 0.12f) else Color.Transparent)
+                                        .background(if (selectedUserId == u.id) MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else Color.Transparent)
                                         .clickable { selectedUserId = u.id }
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(text = u.name, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text(text = "ID: ${u.id}", color = NeutralMuted, fontSize = 11.sp)
+                                    Text(text = u.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                    Text(text = "ID: ${u.id}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                                 }
-                                Divider(color = SlateBorder)
+                                Divider(color = MaterialTheme.colorScheme.outline)
                             }
                         }
                     }
@@ -2455,18 +2455,18 @@ fun CreateDomainProxyDialog(
                     val portVal = internalPortStr.toIntOrNull() ?: 80
                     onDeploy(selectedNode, domain, internalIp, portVal, selectedUserId)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 enabled = domain.isNotBlank() && internalIp.isNotBlank() && internalPortStr.isNotBlank()
             ) {
-                Text("DEPLOY VHOST", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text("DEPLOY VHOST", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -2483,38 +2483,38 @@ fun AssignRuleDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        title = { Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(text = subtitle, color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                Text(text = subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Medium)
 
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("Description / Label") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 Column {
-                    Text("Select Client Owner", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Select Client Owner", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Box(modifier = Modifier.fillMaxWidth().height(120.dp).border(1.dp, SlateBorder, RoundedCornerShape(8.dp)).background(SlateSurfaceElevated)) {
+                    Box(modifier = Modifier.fillMaxWidth().height(120.dp).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
                         LazyColumn {
                             items(users) { u ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(if (selectedUserId == u.id) StableCyan.copy(alpha = 0.12f) else Color.Transparent)
+                                        .background(if (selectedUserId == u.id) MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else Color.Transparent)
                                         .clickable { selectedUserId = u.id }
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(text = u.name, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Text(text = "ID: ${u.id}", color = NeutralMuted, fontSize = 11.sp)
+                                    Text(text = u.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                    Text(text = "ID: ${u.id}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                                 }
-                                Divider(color = SlateBorder)
+                                Divider(color = MaterialTheme.colorScheme.outline)
                             }
                         }
                     }
@@ -2524,17 +2524,17 @@ fun AssignRuleDialog(
         confirmButton = {
             Button(
                 onClick = { onAssign(selectedUserId, description) },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("BIND & REGISTER", color = SlateBackground, fontWeight = FontWeight.Bold)
+                Text("BIND & REGISTER", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = NeutralMuted)
+                Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = SlateSurface
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -2560,13 +2560,13 @@ fun BlogToolView(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search articles...", color = NeutralMuted, fontSize = 12.sp) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = StableCyan) },
+                placeholder = { Text("Search articles...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.secondary) },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite,
-                    focusedBorderColor = NeonCyan, unfocusedBorderColor = SlateBorder,
-                    focusedContainerColor = SlateSurface, unfocusedContainerColor = SlateSurface
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary, unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedContainerColor = MaterialTheme.colorScheme.surface
                 ),
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp)
@@ -2576,7 +2576,7 @@ fun BlogToolView(
 
             if (filtered.isEmpty()) {
                 Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text("No blog posts found.", color = NeutralMuted, fontSize = 13.sp)
+                    Text("No blog posts found.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 }
             } else {
                 LazyColumn(
@@ -2586,8 +2586,8 @@ fun BlogToolView(
                     items(filtered) { post ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                            border = BorderStroke(1.dp, SlateBorder),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
@@ -2597,18 +2597,18 @@ fun BlogToolView(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(text = post.title, color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                        Text(text = "Slug: ${post.slug}", color = NeutralMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                                        Text(text = post.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                        Text(text = "Slug: ${post.slug}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                                     }
                                     Box(
                                         modifier = Modifier.background(
-                                            if (post.isPublished) SuccessGreen.copy(alpha = 0.15f) else SlateBorder,
+                                            if (post.isPublished) SuccessGreen.copy(alpha = 0.15f) else MaterialTheme.colorScheme.outline,
                                             RoundedCornerShape(6.dp)
                                         ).padding(horizontal = 6.dp, vertical = 3.dp)
                                     ) {
                                         Text(
                                             text = if (post.isPublished) "PUBLISHED" else "DRAFT",
-                                            color = if (post.isPublished) SuccessGreen else NeutralMuted,
+                                            color = if (post.isPublished) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                                             fontSize = 8.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -2617,7 +2617,7 @@ fun BlogToolView(
 
                                 if (!post.excerpt.isNullOrBlank()) {
                                     Spacer(modifier = Modifier.height(6.dp))
-                                    Text(text = post.excerpt, color = NeutralMuted, fontSize = 11.sp, maxLines = 2)
+                                    Text(text = post.excerpt, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 2)
                                 }
 
                                 Spacer(modifier = Modifier.height(12.dp))
@@ -2629,16 +2629,16 @@ fun BlogToolView(
                                 ) {
                                     Text(
                                         text = "Author: ${post.author?.name ?: "Admin"}",
-                                        color = StableCyan,
+                                        color = MaterialTheme.colorScheme.secondary,
                                         fontSize = 11.sp
                                     )
 
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         IconButton(
                                             onClick = { selectedPostForEdit = post },
-                                            modifier = Modifier.size(32.dp).background(SlateSurfaceElevated, CircleShape)
+                                            modifier = Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                                         ) {
-                                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = StableCyan, modifier = Modifier.size(14.dp))
+                                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
                                         }
                                         IconButton(
                                             onClick = { onDeletePost(post.id) },
@@ -2657,8 +2657,8 @@ fun BlogToolView(
 
         FloatingActionButton(
             onClick = { showCreateDialog = true },
-            containerColor = NeonCyan,
-            contentColor = SlateBackground,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.background,
             shape = CircleShape,
             modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 20.dp)
         ) {
@@ -2684,30 +2684,30 @@ fun CreateBlogPostDialog(onDismiss: () -> Unit, onCreate: (String, String, Strin
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Write New Article", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Write New Article", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("Content (HTML/Text)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), modifier = Modifier.fillMaxWidth().height(120.dp))
-                OutlinedTextField(value = featuredImage, onValueChange = { featuredImage = it }, label = { Text("Featured Image URL (Optional)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("Content (HTML/Text)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth().height(120.dp))
+                OutlinedTextField(value = featuredImage, onValueChange = { featuredImage = it }, label = { Text("Featured Image URL (Optional)") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = isPublished, onCheckedChange = { isPublished = it }, colors = CheckboxDefaults.colors(checkedColor = NeonCyan))
+                    Checkbox(checked = isPublished, onCheckedChange = { isPublished = it }, colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Publish immediately", color = NeutralWhite, fontSize = 13.sp)
+                    Text("Publish immediately", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onCreate(title, content, featuredImage.ifBlank { null }, isPublished); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = NeonCyan), enabled = title.isNotBlank() && content.isNotBlank()) {
-                Text("PUBLISH", color = SlateBackground, fontWeight = FontWeight.Bold)
+            Button(onClick = { onCreate(title, content, featuredImage.ifBlank { null }, isPublished); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary), enabled = title.isNotBlank() && content.isNotBlank()) {
+                Text("PUBLISH", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = NeutralMuted) } },
-        containerColor = SlateSurface
+        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -2720,30 +2720,30 @@ fun EditBlogPostDialog(post: BlogPost, onDismiss: () -> Unit, onEdit: (Int, Stri
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Article", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        title = { Text("Edit Article", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("Content") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), modifier = Modifier.fillMaxWidth().height(120.dp))
-                OutlinedTextField(value = featuredImage, onValueChange = { featuredImage = it }, label = { Text("Featured Image URL") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = content, onValueChange = { content = it }, label = { Text("Content") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth().height(120.dp))
+                OutlinedTextField(value = featuredImage, onValueChange = { featuredImage = it }, label = { Text("Featured Image URL") }, colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary), singleLine = true, modifier = Modifier.fillMaxWidth())
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = isPublished, onCheckedChange = { isPublished = it }, colors = CheckboxDefaults.colors(checkedColor = NeonCyan))
+                    Checkbox(checked = isPublished, onCheckedChange = { isPublished = it }, colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Published Status", color = NeutralWhite, fontSize = 13.sp)
+                    Text("Published Status", color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onEdit(post.id, title, content, featuredImage.ifBlank { null }, isPublished); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = NeonCyan), enabled = title.isNotBlank() && content.isNotBlank()) {
-                Text("SAVE CHANGES", color = SlateBackground, fontWeight = FontWeight.Bold)
+            Button(onClick = { onEdit(post.id, title, content, featuredImage.ifBlank { null }, isPublished); onDismiss() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary), enabled = title.isNotBlank() && content.isNotBlank()) {
+                Text("SAVE CHANGES", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = NeutralMuted) } },
-        containerColor = SlateSurface
+        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
@@ -2763,17 +2763,17 @@ fun LandingCmsToolView(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "SITE CONFIGURATIONS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text(text = "SITE CONFIGURATIONS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Button(
                 onClick = onTestWebhook,
-                colors = ButtonDefaults.buttonColors(containerColor = NeonIndigo),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
                 shape = RoundedCornerShape(8.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier.height(30.dp)
             ) {
-                Icon(Icons.Default.Mail, contentDescription = "Test Mail", tint = NeutralWhite, modifier = Modifier.size(12.dp))
+                Icon(Icons.Default.Mail, contentDescription = "Test Mail", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(12.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("TEST EMAIL", color = NeutralWhite, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("TEST EMAIL", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -2781,7 +2781,7 @@ fun LandingCmsToolView(
 
         if (settings.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Text("No site settings synchronized.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No site settings synchronized.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         } else {
             LazyColumn(
@@ -2792,8 +2792,8 @@ fun LandingCmsToolView(
                 items(settings) { setting ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                        border = BorderStroke(1.dp, SlateBorder),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Row(
@@ -2803,19 +2803,19 @@ fun LandingCmsToolView(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = setting.key.replace("_", " ").uppercase(),
-                                    color = StableCyan,
+                                    color = MaterialTheme.colorScheme.secondary,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = setting.value ?: "",
-                                    color = NeutralWhite,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 13.sp
                                 )
                             }
                             IconButton(onClick = { selectedSettingForEdit = setting }) {
-                                Icon(Icons.Default.Edit, contentDescription = "Edit value", tint = NeonCyan, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.Edit, contentDescription = "Edit value", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                             }
                         }
                     }
@@ -2827,19 +2827,19 @@ fun LandingCmsToolView(
             var editingValue by remember { mutableStateOf(selectedSettingForEdit!!.value ?: "") }
             AlertDialog(
                 onDismissRequest = { selectedSettingForEdit = null },
-                title = { Text("Edit Site Setting", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+                title = { Text("Edit Site Setting", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = selectedSettingForEdit!!.key.replace("_", " ").uppercase(),
-                            color = StableCyan,
+                            color = MaterialTheme.colorScheme.secondary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                         OutlinedTextField(
                             value = editingValue,
                             onValueChange = { editingValue = it },
-                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -2850,17 +2850,17 @@ fun LandingCmsToolView(
                             onUpdateSettings(mapOf(selectedSettingForEdit!!.key to editingValue))
                             selectedSettingForEdit = null
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("SAVE", color = SlateBackground, fontWeight = FontWeight.Bold)
+                        Text("SAVE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { selectedSettingForEdit = null }) {
-                        Text("CANCEL", color = NeutralMuted)
+                        Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
-                containerColor = SlateSurface
+                containerColor = MaterialTheme.colorScheme.surface
             )
         }
     }

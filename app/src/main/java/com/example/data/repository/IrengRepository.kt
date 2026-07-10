@@ -776,6 +776,23 @@ class IrengRepository(
         }
     }
 
+    /** Save a session from a register / exchange-token response (shares shape with login). */
+    suspend fun saveSessionFromTokenResponse(url: String, res: LoginResponse) = withContext(Dispatchers.IO) {
+        sessionDao.saveSession(
+            SessionConfig(
+                id = 1,
+                baseUrl = url,
+                token = res.accessToken,
+                role = res.user.role,
+                isDemoMode = false,
+                adminName = res.user.name,
+                adminEmail = res.user.email,
+                adminAvatar = res.user.avatar ?: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256",
+                adminBalance = res.user.balance?.toDoubleOrNull() ?: 0.0
+            )
+        )
+    }
+
     // --- BLOG ACTIONS ---
 
     suspend fun syncBlogPosts() = withContext(Dispatchers.IO) {

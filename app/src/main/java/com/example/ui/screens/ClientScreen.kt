@@ -73,16 +73,16 @@ fun ClientScreen(
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply { maximumFractionDigits = 0 }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(SlateBackground)) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // Profile Header Bar
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .windowInsetsPadding(WindowInsets.safeDrawing),
-            colors = CardDefaults.cardColors(containerColor = SlateSurface),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, SlateBorder)
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Row(
                 modifier = Modifier.padding(12.dp).fillMaxWidth(),
@@ -91,13 +91,13 @@ fun ClientScreen(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .background(NeonCyan.copy(alpha = 0.15f), CircleShape),
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.Person,
                         contentDescription = null,
-                        tint = NeonCyan,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -105,7 +105,7 @@ fun ClientScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = profile?.name ?: "Client User",
-                        color = NeutralWhite,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -117,10 +117,10 @@ fun ClientScreen(
                     )
                 }
                 if (isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = NeonCyan, strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
                 } else {
                     IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = StableCyan, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                     }
                 }
                 IconButton(onClick = onLogout, modifier = Modifier.size(32.dp)) {
@@ -151,17 +151,17 @@ fun ClientScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) NeonCyan.copy(alpha = 0.15f) else SlateSurface)
-                        .border(1.dp, if (isSelected) NeonCyan else SlateBorder, RoundedCornerShape(10.dp))
+                        .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface)
+                        .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
                         .clickable { activeTab = index }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(icon, contentDescription = null, tint = if (isSelected) NeonCyan else NeutralMuted, modifier = Modifier.size(14.dp))
+                        Icon(icon, contentDescription = null, tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                         Text(
                             text = label,
-                            color = if (isSelected) NeonCyan else NeutralMuted,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -271,9 +271,9 @@ fun ClientOverviewTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, SlateBorder)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -283,27 +283,27 @@ fun ClientOverviewTab(
                         modifier = Modifier
                             .size(56.dp)
                             .background(
-                                Brush.linearGradient(listOf(NeonCyan, NeonIndigo)),
+                                Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)),
                                 CircleShape
                             )
                             .padding(3.dp)
                             .clip(CircleShape)
-                            .background(SlateSurface),
+                            .background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = (currentProfile?.name?.take(1) ?: "C").uppercase(),
-                            color = NeonCyan,
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = currentProfile?.name ?: "Client", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(text = currentProfile?.email ?: "-", color = NeutralMuted, fontSize = 12.sp)
+                        Text(text = currentProfile?.name ?: "Client", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(text = currentProfile?.email ?: "-", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                         if (currentProfile?.whatsapp != null) {
-                            Text(text = "WA: ${currentProfile.whatsapp}", color = NeutralMuted, fontSize = 11.sp)
+                            Text(text = "WA: ${currentProfile.whatsapp}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                         }
                     }
                 }
@@ -314,9 +314,9 @@ fun ClientOverviewTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, SlateBorder)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -324,7 +324,7 @@ fun ClientOverviewTab(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("ACCOUNT BALANCE", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("ACCOUNT BALANCE", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = currencyFormatter.format(currentProfile?.balance?.toDoubleOrNull() ?: 0.0),
@@ -351,11 +351,11 @@ fun ClientOverviewTab(
             ) {
                 StatCard(
                     icon = Icons.Default.Dns, title = "LXC", value = lxcServers.size.toString(),
-                    modifier = Modifier.weight(1f), accentColor = NeonCyan
+                    modifier = Modifier.weight(1f), accentColor = MaterialTheme.colorScheme.primary
                 )
                 StatCard(
                     icon = Icons.Default.DeveloperBoard, title = "KVM", value = kvmServers.size.toString(),
-                    modifier = Modifier.weight(1f), accentColor = NeonIndigo
+                    modifier = Modifier.weight(1f), accentColor = MaterialTheme.colorScheme.tertiary
                 )
             }
         }
@@ -371,7 +371,7 @@ fun ClientOverviewTab(
                 )
                 StatCard(
                     icon = Icons.Default.VpnKey, title = "API Tokens", value = apiTokens.size.toString(),
-                    modifier = Modifier.weight(1f), accentColor = StableCyan
+                    modifier = Modifier.weight(1f), accentColor = MaterialTheme.colorScheme.secondary
                 )
             }
         }
@@ -380,12 +380,12 @@ fun ClientOverviewTab(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, SlateBorder)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("ACCOUNT DETAILS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text("ACCOUNT DETAILS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
                     ClientDetailRow(label = "Account ID", value = "#${currentProfile?.id ?: "-"}")
                     if (currentProfile?.role != null) ClientDetailRow(label = "Role", value = currentProfile.role.uppercase())
@@ -399,12 +399,12 @@ fun ClientOverviewTab(
 }
 
 @Composable
-fun StatCard(icon: ImageVector, title: String, value: String, modifier: Modifier = Modifier, accentColor: Color = NeonCyan) {
+fun StatCard(icon: ImageVector, title: String, value: String, modifier: Modifier = Modifier, accentColor: Color = MaterialTheme.colorScheme.primary) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, SlateBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(14.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
@@ -414,8 +414,8 @@ fun StatCard(icon: ImageVector, title: String, value: String, modifier: Modifier
                 Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(18.dp))
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = value, color = NeutralWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text(text = title, color = NeutralMuted, fontSize = 10.sp)
+            Text(text = value, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(text = title, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
     }
 }
@@ -427,10 +427,10 @@ fun ClientDetailRow(label: String, value: String, isMonospace: Boolean = false, 
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, color = NeutralMuted, fontSize = 11.sp)
+        Text(text = label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         Text(
             text = value,
-            color = if (isHighlight) SuccessGreen else NeutralWhite,
+            color = if (isHighlight) SuccessGreen else MaterialTheme.colorScheme.onSurface,
             fontSize = 11.sp,
             fontWeight = if (isHighlight) FontWeight.Bold else FontWeight.Normal,
             fontFamily = if (isMonospace) FontFamily.Monospace else FontFamily.Default
@@ -455,9 +455,9 @@ fun ClientLxcTab(
     if (servers.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.Dns, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(48.dp))
+                Icon(Icons.Default.Dns, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("No LXC servers for this client.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No LXC servers for this client.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         }
     } else {
@@ -469,9 +469,9 @@ fun ClientLxcTab(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onToggleExpand(server.id) },
-                    colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, if (isExpanded) NeonCyan.copy(alpha = 0.5f) else SlateBorder)
+                    border = BorderStroke(1.dp, if (isExpanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -483,7 +483,7 @@ fun ClientLxcTab(
                                             "running", "active" -> SuccessGreen
                                             "stopped" -> DangerRed
                                             "provisioning" -> WarningOrange
-                                            else -> NeutralMuted
+                                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                                         }, CircleShape
                                     )
                             )
@@ -491,18 +491,18 @@ fun ClientLxcTab(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = server.hostname ?: "LXC Server",
-                                    color = NeutralWhite,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Text(text = "Node: ${server.node ?: "-"} • VMID: ${server.vmid}", color = NeutralMuted, fontSize = 11.sp)
+                                Text(text = "Node: ${server.node ?: "-"} • VMID: ${server.vmid}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             }
                             Box(
                                 modifier = Modifier
-                                    .background(NeonCyan.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
-                                Text("LXC", color = NeonCyan, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                Text("LXC", color = MaterialTheme.colorScheme.primary, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -516,11 +516,11 @@ fun ClientLxcTab(
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Lan, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Lan, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "${server.ipAddress ?: "-"}:${server.sshPort ?: "-"}",
-                                color = NeutralWhite,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 12.sp,
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold
@@ -533,8 +533,8 @@ fun ClientLxcTab(
                             exit = shrinkVertically() + fadeOut()
                         ) {
                             Column {
-                                HorizontalDivider(color = SlateBorder, modifier = Modifier.padding(vertical = 10.dp))
-                                Text("LXC ACTIONS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 10.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 10.dp))
+                                Text("LXC ACTIONS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 10.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -572,12 +572,12 @@ fun ClientLxcTab(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(36.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = StableCyan.copy(alpha = 0.15f)),
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)),
                                         shape = RoundedCornerShape(8.dp)
                                     ) {
-                                        Icon(Icons.Default.Build, contentDescription = null, tint = StableCyan, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.Build, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(14.dp))
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("SSH Repair", color = StableCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text("SSH Repair", color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -615,13 +615,13 @@ fun ClientLxcTab(
 private fun SpecPill(icon: ImageVector, text: String) {
     Row(
         modifier = Modifier
-            .background(SlateSurfaceElevated, RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(12.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
         Spacer(modifier = Modifier.width(4.dp))
-        Text(text = text, color = NeutralWhite, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = text, color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -640,9 +640,9 @@ fun ClientKvmTab(
     if (servers.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.DeveloperBoard, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(48.dp))
+                Icon(Icons.Default.DeveloperBoard, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("No KVM servers for this client.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No KVM servers for this client.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         }
     } else {
@@ -654,9 +654,9 @@ fun ClientKvmTab(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onToggleExpand(server.id) },
-                    colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, if (isExpanded) NeonIndigo.copy(alpha = 0.5f) else SlateBorder)
+                    border = BorderStroke(1.dp, if (isExpanded) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outline)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -665,13 +665,13 @@ fun ClientKvmTab(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = server.hostname, color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text(text = "Plan: ${server.plan ?: "-"} • OS: ${server.os ?: "-"}", color = NeutralMuted, fontSize = 11.sp)
+                                Text(text = server.hostname, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(text = "Plan: ${server.plan ?: "-"} • OS: ${server.os ?: "-"}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                             }
                             Box(
-                                modifier = Modifier.background(NeonIndigo.copy(alpha = 0.12f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
-                                Text("KVM", color = NeonIndigo, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                                Text("KVM", color = MaterialTheme.colorScheme.tertiary, fontSize = 8.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -685,9 +685,9 @@ fun ClientKvmTab(
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Lan, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.Lan, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(text = server.ipv4, color = NeutralWhite, fontSize = 12.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                            Text(text = server.ipv4, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                         }
 
                         AnimatedVisibility(
@@ -696,8 +696,8 @@ fun ClientKvmTab(
                             exit = shrinkVertically() + fadeOut()
                         ) {
                             Column {
-                                HorizontalDivider(color = SlateBorder, modifier = Modifier.padding(vertical = 10.dp))
-                                Text("KVM ACTIONS", color = NeutralMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 10.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 10.dp))
+                                Text("KVM ACTIONS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(bottom = 10.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -748,9 +748,9 @@ fun ClientTicketsTab(
         if (tickets.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.SupportAgent, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(48.dp))
+                    Icon(Icons.Default.SupportAgent, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("No support tickets.", color = NeutralMuted, fontSize = 13.sp)
+                    Text("No support tickets.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 }
             }
         } else {
@@ -759,9 +759,9 @@ fun ClientTicketsTab(
                     val isClosed = ticket.status == "closed"
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable { onSelectTicket(ticket.externalId) },
-                        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, if (ticket.isUnread == true) NeonCyan.copy(alpha = 0.4f) else SlateBorder)
+                        border = BorderStroke(1.dp, if (ticket.isUnread == true) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else MaterialTheme.colorScheme.outline)
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Row(
@@ -769,7 +769,7 @@ fun ClientTicketsTab(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(text = ticket.externalId, color = StableCyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                                Text(text = ticket.externalId, color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     if (ticket.isUnread == true) {
                                         Box(modifier = Modifier.size(6.dp).background(DangerRed, CircleShape))
@@ -778,7 +778,7 @@ fun ClientTicketsTab(
                                         modifier = Modifier
                                             .background(
                                                 when {
-                                                    isClosed -> SlateBorder
+                                                    isClosed -> MaterialTheme.colorScheme.outline
                                                     ticket.status == "open" -> DangerRed.copy(alpha = 0.15f)
                                                     else -> SuccessGreen.copy(alpha = 0.15f)
                                                 }, RoundedCornerShape(4.dp)
@@ -788,7 +788,7 @@ fun ClientTicketsTab(
                                         Text(
                                             text = ticket.status.uppercase(),
                                             color = when {
-                                                isClosed -> NeutralMuted
+                                                isClosed -> MaterialTheme.colorScheme.onSurfaceVariant
                                                 ticket.status == "open" -> DangerRed
                                                 else -> SuccessGreen
                                             }, fontSize = 8.sp, fontWeight = FontWeight.Bold
@@ -797,8 +797,8 @@ fun ClientTicketsTab(
                                 }
                             }
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text(text = ticket.subject, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(text = "${ticket.category.uppercase()} • ${ticket.priority.uppercase()}", color = NeutralMuted, fontSize = 10.sp)
+                            Text(text = ticket.subject, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(text = "${ticket.category.uppercase()} • ${ticket.priority.uppercase()}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                         }
                     }
                 }
@@ -810,14 +810,14 @@ fun ClientTicketsTab(
         if (detail != null) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().background(SlateSurface, RoundedCornerShape(12.dp)).padding(10.dp),
+                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = NeutralWhite)
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
                     }
-                    Text(text = detail.externalId, color = StableCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                    Text(text = detail.externalId, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
                     if (detail.status != "closed") {
                         TextButton(onClick = { onClose(detail.externalId) }) {
                             Text("CLOSE", color = DangerRed, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -836,21 +836,21 @@ fun ClientTicketsTab(
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = SlateSurfaceElevated),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, SlateBorder)
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
                                     text = "Subject: ${detail.subject}",
-                                    color = NeutralWhite,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "Opened at: ${detail.createdAt?.take(19)?.replace("T", " ") ?: ""}",
-                                    color = NeutralMuted,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 9.sp
                                 )
                             }
@@ -865,24 +865,24 @@ fun ClientTicketsTab(
                             Card(
                                 modifier = Modifier.fillMaxWidth(0.85f),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = if (isFromClient) NeonCyan.copy(alpha = 0.08f) else SlateSurface
+                                    containerColor = if (isFromClient) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surface
                                 ),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, if (isFromClient) NeonCyan.copy(alpha = 0.25f) else SlateBorder)
+                                border = BorderStroke(1.dp, if (isFromClient) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else MaterialTheme.colorScheme.outline)
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
                                         text = if (isFromClient) "You" else reply.user?.name ?: "Support Agent",
-                                        color = if (isFromClient) NeonCyan else StableCyan,
+                                        color = if (isFromClient) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
-                                    Text(text = reply.message, color = NeutralWhite, fontSize = 12.sp)
+                                    Text(text = reply.message, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = reply.createdAt?.take(19)?.replace("T", " ") ?: "",
-                                        color = NeutralMuted,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 8.sp,
                                         modifier = Modifier.fillMaxWidth(),
                                         textAlign = TextAlign.End
@@ -904,16 +904,16 @@ fun ClientTicketsTab(
                         OutlinedTextField(
                             value = replyMessage,
                             onValueChange = onReplyMessageChange,
-                            placeholder = { Text("Reply Message...", color = NeutralMuted) },
+                            placeholder = { Text("Reply Message...", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                             modifier = Modifier.weight(1f),
                             maxLines = 3,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = NeutralWhite,
-                                unfocusedTextColor = NeutralWhite,
-                                focusedBorderColor = NeonCyan,
-                                unfocusedBorderColor = SlateBorder,
-                                focusedContainerColor = SlateSurface,
-                                unfocusedContainerColor = SlateSurface
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface
                             ),
                             shape = RoundedCornerShape(12.dp)
                         )
@@ -922,10 +922,10 @@ fun ClientTicketsTab(
                             onClick = onSendReply,
                             modifier = Modifier
                                 .size(48.dp)
-                                .background(NeonCyan, CircleShape),
+                                .background(MaterialTheme.colorScheme.primary, CircleShape),
                             enabled = replyMessage.isNotBlank()
                         ) {
-                            Icon(Icons.Default.Send, contentDescription = "Send", tint = SlateBackground)
+                            Icon(Icons.Default.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.background)
                         }
                     }
                 }
@@ -952,9 +952,9 @@ fun ClientProductsTab(
     if (products.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.ShoppingBag, contentDescription = null, tint = NeutralMuted, modifier = Modifier.size(48.dp))
+                Icon(Icons.Default.ShoppingBag, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("No products available.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No products available.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         }
     } else {
@@ -963,9 +963,9 @@ fun ClientProductsTab(
                 val price = product.price?.toDoubleOrNull() ?: 0.0
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = if (product.isActive != false) SlateSurface else SlateSurfaceElevated),
+                    colors = CardDefaults.cardColors(containerColor = if (product.isActive != false) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant),
                     shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, SlateBorder)
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -973,7 +973,7 @@ fun ClientProductsTab(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .background(
-                                        if (product.category == "lxc" || product.category == "lxc_nat") StableCyan.copy(alpha = 0.12f) else NeonIndigo.copy(alpha = 0.12f),
+                                        if (product.category == "lxc" || product.category == "lxc_nat") MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
                                         RoundedCornerShape(10.dp)
                                     ),
                                 contentAlignment = Alignment.Center
@@ -981,7 +981,7 @@ fun ClientProductsTab(
                                 Icon(
                                     if (product.category == "lxc" || product.category == "lxc_nat") Icons.Default.Layers else Icons.Default.DeveloperBoard,
                                     contentDescription = null,
-                                    tint = if (product.category == "lxc" || product.category == "lxc_nat") NeonCyan else NeonIndigo,
+                                    tint = if (product.category == "lxc" || product.category == "lxc_nat") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -991,7 +991,7 @@ fun ClientProductsTab(
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(text = currencyFormatter.format(price), color = SuccessGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
-                                Text(text = "/month", color = NeutralMuted, fontSize = 9.sp)
+                                Text(text = "/month", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                             }
                         }
                         Spacer(modifier = Modifier.height(10.dp))
@@ -999,12 +999,12 @@ fun ClientProductsTab(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("CPU: ${product.cpu ?: "-"} Cores", color = NeutralWhite.copy(alpha = 0.8f), fontSize = 11.sp)
-                            Text("RAM: ${product.memory ?: "-"} MB", color = NeutralWhite.copy(alpha = 0.8f), fontSize = 11.sp)
-                            Text("SSD: ${product.disk ?: "-"} GB", color = NeutralWhite.copy(alpha = 0.8f), fontSize = 11.sp)
+                            Text("CPU: ${product.cpu ?: "-"} Cores", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), fontSize = 11.sp)
+                            Text("RAM: ${product.memory ?: "-"} MB", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), fontSize = 11.sp)
+                            Text("SSD: ${product.disk ?: "-"} GB", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f), fontSize = 11.sp)
                         }
                         if (product.description != null) {
-                            Text(text = product.description, color = NeutralMuted, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
+                            Text(text = product.description, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Button(
@@ -1016,12 +1016,12 @@ fun ClientProductsTab(
                                 showOrderDialog = true
                             },
                             modifier = Modifier.fillMaxWidth().height(40.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = SlateBackground, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("ORDER NOW", color = SlateBackground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("ORDER NOW", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         }
                     }
                 }
@@ -1032,25 +1032,25 @@ fun ClientProductsTab(
     if (showOrderDialog && selectedProduct != null) {
         AlertDialog(
             onDismissRequest = { showOrderDialog = false },
-            title = { Text("Order ${selectedProduct!!.name}", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Order ${selectedProduct!!.name}", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Product: ${selectedProduct!!.name}", color = NeutralMuted, fontSize = 12.sp)
+                    Text("Product: ${selectedProduct!!.name}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     val durations = selectedProduct!!.billingDurations ?: listOf(1, 3, 6, 12)
-                    Text("Select Duration", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Select Duration", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         durations.forEach { m ->
                             val isSel = orderMonths == m
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(if (isSel) NeonCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                    .border(1.dp, if (isSel) NeonCyan else SlateBorder, RoundedCornerShape(8.dp))
+                                    .background(if (isSel) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                    .border(1.dp, if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                     .clickable { orderMonths = m }
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("${m}mo", color = if (isSel) NeonCyan else NeutralMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("${m}mo", color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1058,13 +1058,13 @@ fun ClientProductsTab(
                         value = orderCoupon,
                         onValueChange = { orderCoupon = it },
                         label = { Text("Promo Coupon (Optional)") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan)
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary)
                     )
                     OutlinedTextField(
                         value = orderNode,
                         onValueChange = { orderNode = it },
                         label = { Text("Preferred Node (Optional)") },
-                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan)
+                        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary)
                     )
                 }
             },
@@ -1074,20 +1074,20 @@ fun ClientProductsTab(
                         onCreateOrder(selectedProduct!!.id, orderMonths, orderCoupon.ifBlank { null }, orderNode.ifBlank { null })
                         showOrderDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text("ORDER", color = SlateBackground, fontWeight = FontWeight.Bold)
+                    Text("ORDER", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
                 }
             },
-            dismissButton = { TextButton(onClick = { showOrderDialog = false }) { Text("CANCEL", color = NeutralMuted) } },
-            containerColor = SlateSurface
+            dismissButton = { TextButton(onClick = { showOrderDialog = false }) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
 
 @Composable
 fun textNamePill(name: String, category: String) {
-    Text(text = name, color = NeutralWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    Text(text = name, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold)
 }
 
 // ===================== TOKENS TAB =====================
@@ -1119,17 +1119,17 @@ fun ClientTokensTab(
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text("TOKEN CREATED SUCCESSFULLY!", color = SuccessGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("Copy it now. It won't be shown again:", color = NeutralWhite, fontSize = 10.sp)
+                Text("Copy it now. It won't be shown again:", color = MaterialTheme.colorScheme.onSurface, fontSize = 10.sp)
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(SlateBackground, RoundedCornerShape(6.dp))
+                        .background(MaterialTheme.colorScheme.background, RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = currentToken, color = NeonCyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
+                    Text(text = currentToken, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                     IconButton(
                         onClick = {
                             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
@@ -1139,12 +1139,12 @@ fun ClientTokensTab(
                         },
                         modifier = Modifier.size(28.dp)
                     ) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = StableCyan, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 TextButton(onClick = onClearNewToken) {
-                    Text("DISMISS", color = NeutralMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("DISMISS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1156,28 +1156,28 @@ fun ClientTokensTab(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(40.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             shape = RoundedCornerShape(10.dp)
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, tint = SlateBackground, modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("GENERATE NEW TOKEN", color = SlateBackground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("GENERATE NEW TOKEN", color = MaterialTheme.colorScheme.background, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
         if (tokens.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No active API tokens found.", color = NeutralMuted, fontSize = 13.sp)
+                Text("No active API tokens found.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
                 items(tokens, key = { it.id }) { token ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, SlateBorder)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Row(
                             modifier = Modifier
@@ -1187,10 +1187,10 @@ fun ClientTokensTab(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = token.name, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(text = token.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 Text(
                                     text = "Created: ${token.createdAt?.take(19)?.replace("T", " ") ?: "-"}",
-                                    color = NeutralMuted,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 9.sp
                                 )
                             }
@@ -1207,14 +1207,14 @@ fun ClientTokensTab(
     if (showCreateDialog) {
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
-            title = { Text("Create API Token", color = NeutralWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Create API Token", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
                     value = tokenName,
                     onValueChange = { tokenName = it },
                     label = { Text("Token Name") },
                     placeholder = { Text("e.g. My Mobile App") },
-                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1222,14 +1222,14 @@ fun ClientTokensTab(
             confirmButton = {
                 Button(
                     onClick = { onCreateToken(tokenName); showCreateDialog = false; tokenName = "" },
-                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                     enabled = tokenName.isNotBlank()
                 ) {
-                    Text("CREATE", color = SlateBackground, fontWeight = FontWeight.Bold)
+                    Text("CREATE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
                 }
             },
-            dismissButton = { TextButton(onClick = { showCreateDialog = false }) { Text("CANCEL", color = NeutralMuted) } },
-            containerColor = SlateSurface
+            dismissButton = { TextButton(onClick = { showCreateDialog = false }) { Text("CANCEL", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -1253,7 +1253,7 @@ fun ClientToolsTab(
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().background(SlateSurface, RoundedCornerShape(12.dp)).padding(3.dp),
+            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(3.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             listOf("Looking Glass", "LXC Nodes").forEachIndexed { index, label ->
@@ -1262,12 +1262,12 @@ fun ClientToolsTab(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isSelected) SlateSurfaceElevated else Color.Transparent)
+                        .background(if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
                         .clickable { toolTab = index }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(label, color = if (isSelected) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(label, color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1284,26 +1284,26 @@ fun ClientToolsTab(
                             onValueChange = { host = it },
                             label = { Text("Host / IP") },
                             placeholder = { Text("e.g. google.com") },
-                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = NeutralWhite, unfocusedTextColor = NeutralWhite, focusedBorderColor = NeonCyan),
+                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = MaterialTheme.colorScheme.onSurface, unfocusedTextColor = MaterialTheme.colorScheme.onSurface, focusedBorderColor = MaterialTheme.colorScheme.primary),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
                     item {
-                        Text("Command", color = NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Command", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("ping", "traceroute", "mtr").forEach { cmd ->
                                 val isSelected = selectedCommand == cmd
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .background(if (isSelected) NeonCyan.copy(alpha = 0.15f) else SlateSurfaceElevated, RoundedCornerShape(8.dp))
-                                        .border(1.dp, if (isSelected) NeonCyan else SlateBorder, RoundedCornerShape(8.dp))
+                                        .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                                        .border(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                         .clickable { selectedCommand = cmd }
                                         .padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(cmd.uppercase(), color = if (isSelected) NeonCyan else NeutralMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(cmd.uppercase(), color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -1312,21 +1312,21 @@ fun ClientToolsTab(
                         Button(
                             onClick = { onRunLookingGlass(host, selectedCommand) },
                             modifier = Modifier.fillMaxWidth().height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(10.dp),
                             enabled = host.isNotBlank()
                         ) {
-                            Icon(Icons.Default.Terminal, contentDescription = null, tint = SlateBackground)
+                            Icon(Icons.Default.Terminal, contentDescription = null, tint = MaterialTheme.colorScheme.background)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("EXECUTE", color = SlateBackground, fontWeight = FontWeight.Bold)
+                            Text("EXECUTE", color = MaterialTheme.colorScheme.background, fontWeight = FontWeight.Bold)
                         }
                     }
                     if (lookingGlassResult != null) {
                         item {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = SlateBackground),
-                                border = BorderStroke(1.dp, SlateBorder)
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Row(
@@ -1334,15 +1334,15 @@ fun ClientToolsTab(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("OUTPUT", color = StableCyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        Text("OUTPUT", color = MaterialTheme.colorScheme.secondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                         IconButton(onClick = onClearLookingGlass, modifier = Modifier.size(20.dp)) {
-                                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = NeutralMuted, modifier = Modifier.size(12.dp))
+                                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Text(
                                         text = lookingGlassResult!!,
-                                        color = NeonCyan,
+                                        color = MaterialTheme.colorScheme.primary,
                                         fontSize = 10.sp,
                                         fontFamily = FontFamily.Monospace
                                     )
@@ -1358,18 +1358,18 @@ fun ClientToolsTab(
                     Button(
                         onClick = onFetchNodes,
                         modifier = Modifier.fillMaxWidth().height(40.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SlateSurfaceElevated),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, NeonCyan.copy(alpha = 0.5f))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("FETCH AVAILABLE NODES", color = NeonCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("FETCH AVAILABLE NODES", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     if (nodes.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No node data. Tap button to fetch.", color = NeutralMuted, fontSize = 13.sp)
+                            Text("No node data. Tap button to fetch.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                         }
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
@@ -1377,9 +1377,9 @@ fun ClientToolsTab(
                                 val isOnline = node.status == "online"
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = SlateSurface),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                                     shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, if (isOnline) SlateBorder else DangerRed.copy(alpha = 0.4f))
+                                    border = BorderStroke(1.dp, if (isOnline) MaterialTheme.colorScheme.outline else DangerRed.copy(alpha = 0.4f))
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
                                         Row(
@@ -1390,7 +1390,7 @@ fun ClientToolsTab(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Box(modifier = Modifier.size(8.dp).background(if (isOnline) SuccessGreen else DangerRed, CircleShape))
                                                 Spacer(modifier = Modifier.width(8.dp))
-                                                Text(text = node.node, color = NeutralWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                                Text(text = node.node, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                             }
                                             Text(text = node.status.uppercase(), color = if (isOnline) SuccessGreen else DangerRed, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                         }
@@ -1399,14 +1399,14 @@ fun ClientToolsTab(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween
                                         ) {
-                                            if (node.maxcpu != null) Column { Text("CPU", color = NeutralMuted, fontSize = 9.sp); Text("${node.maxcpu} cores", color = NeutralWhite, fontSize = 11.sp) }
-                                            if (node.maxmem != null) Column { Text("RAM", color = NeutralMuted, fontSize = 9.sp); Text("${node.maxmem / (1024*1024*1024)} GB", color = NeutralWhite, fontSize = 11.sp) }
-                                            if (node.maxdisk != null) Column { Text("DISK", color = NeutralMuted, fontSize = 9.sp); Text("${node.maxdisk / (1024*1024*1024)} GB", color = NeutralWhite, fontSize = 11.sp) }
-                                            if (node.uptime != null) Column { Text("UPTIME", color = NeutralMuted, fontSize = 9.sp); Text("${node.uptime / 3600}h", color = NeonCyan, fontSize = 11.sp) }
+                                            if (node.maxcpu != null) Column { Text("CPU", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp); Text("${node.maxcpu} cores", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp) }
+                                            if (node.maxmem != null) Column { Text("RAM", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp); Text("${node.maxmem / (1024*1024*1024)} GB", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp) }
+                                            if (node.maxdisk != null) Column { Text("DISK", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp); Text("${node.maxdisk / (1024*1024*1024)} GB", color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp) }
+                                            if (node.uptime != null) Column { Text("UPTIME", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp); Text("${node.uptime / 3600}h", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
                                         }
                                         if (node.templates != null && node.templates.isNotEmpty()) {
                                             Spacer(modifier = Modifier.height(6.dp))
-                                            Text("Templates: ${node.templates.size} available", color = NeutralMuted, fontSize = 9.sp)
+                                            Text("Templates: ${node.templates.size} available", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                                         }
                                     }
                                 }
@@ -1416,5 +1416,192 @@ fun ClientToolsTab(
                 }
             }
         }
+    }
+}
+
+// ===================== INVOICES TAB =====================
+
+@Composable
+fun ClientInvoicesTab(
+    invoicesFlow: StateFlow<List<ClientInvoice>>,
+    invoiceDetailFlow: StateFlow<ClientInvoice?>,
+    currencyFormatter: NumberFormat,
+    onSelectInvoice: (String) -> Unit,
+    onClearDetail: () -> Unit,
+    onRefresh: () -> Unit
+) {
+    val invoices by invoicesFlow.collectAsStateWithLifecycle()
+    val invoiceDetail by invoiceDetailFlow.collectAsStateWithLifecycle()
+    val detail = invoiceDetail
+
+    if (detail == null) {
+        // Invoice list
+        if (invoices.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Default.ReceiptLong, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("No invoices yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                }
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+                items(invoices, key = { it.id }) { invoice ->
+                    InvoiceRowCard(
+                        invoice = invoice,
+                        currencyFormatter = currencyFormatter,
+                        onClick = { onSelectInvoice(invoice.externalId) }
+                    )
+                }
+            }
+        }
+    } else {
+        // Invoice detail
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp)).padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onClearDetail, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                Text(text = detail.externalId, color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                Spacer(modifier = Modifier.width(32.dp))
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = detail.type?.uppercase() ?: "INVOICE", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                InvoiceStatusBadge(status = detail.status)
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val amount = detail.amount ?: detail.originalAmount ?: 0.0
+                            Text(
+                                text = currencyFormatter.format(amount),
+                                color = MaterialTheme.colorScheme.onSurface, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold
+                            )
+                            if (detail.discountAmount != null && detail.discountAmount > 0.0 && detail.originalAmount != null) {
+                                Text(
+                                    text = "Original ${currencyFormatter.format(detail.originalAmount)} (-${currencyFormatter.format(detail.discountAmount)})",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp
+                                )
+                            }
+                        }
+                    }
+                }
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("DETAILS", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Spacer(modifier = Modifier.height(10.dp))
+                            detail.product?.let { InvoiceDetailRow("Product", it.name) }
+                            detail.type?.let { InvoiceDetailRow("Type", it.uppercase()) }
+                            detail.months?.let { if (it > 0) InvoiceDetailRow("Billing Period", "$it month(s)") }
+                            detail.dueDate?.let { InvoiceDetailRow("Due Date", it.take(10)) }
+                            detail.paidAt?.let { InvoiceDetailRow("Paid At", it.take(19).replace("T", " ")) }
+                            detail.createdAt?.let { InvoiceDetailRow("Created", it.take(10)) }
+                            detail.paymentReference?.let { InvoiceDetailRow("Payment Ref", it) }
+                            detail.effectivePaymentUrl?.let {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text("Payment URL: $it", color = MaterialTheme.colorScheme.secondary, fontSize = 9.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InvoiceStatusBadge(status: String) {
+    val isPaid = status.equals("paid", ignoreCase = true)
+    val isUnpaid = status.equals("unpaid", ignoreCase = true) || status.equals("due", ignoreCase = true)
+    val color = when {
+        isPaid -> SuccessGreen
+        isUnpaid -> WarningOrange
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Box(
+        modifier = Modifier
+            .background(color.copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    ) {
+        Text(text = status.uppercase(), color = color, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun InvoiceRowCard(
+    invoice: ClientInvoice,
+    currencyFormatter: NumberFormat,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = invoice.externalId, color = MaterialTheme.colorScheme.secondary, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                InvoiceStatusBadge(status = invoice.status)
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = invoice.product?.name ?: invoice.type?.uppercase() ?: "Invoice",
+                color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = currencyFormatter.format(invoice.amount ?: invoice.originalAmount ?: 0.0),
+                    color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                )
+                invoice.dueDate?.let {
+                    Text(text = "Due ${it.take(10)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InvoiceDetailRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+        Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp)
     }
 }

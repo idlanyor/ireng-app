@@ -66,7 +66,7 @@ fun ProfileScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SlateBackground)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Aesthetic Top Gradient Banner background
         Box(
@@ -75,7 +75,7 @@ fun ProfileScreen(
                 .height(180.dp)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(NeonCyan, NeonIndigo.copy(alpha = 0.5f), Color.Transparent)
+                        colors = listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f), Color.Transparent)
                     )
                 )
         )
@@ -95,10 +95,10 @@ fun ProfileScreen(
                 modifier = Modifier
                     .size(100.dp)
                     .clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(NeonCyan, NeonIndigo)))
+                    .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)))
                     .padding(3.dp)
                     .clip(CircleShape)
-                    .background(SlateSurface),
+                    .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
                 // FALLBACK AVATAR
@@ -106,12 +106,12 @@ fun ProfileScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .background(SlateSurfaceElevated),
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = adminName.take(1).uppercase(),
-                        color = NeonCyan,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 36.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -123,14 +123,14 @@ fun ProfileScreen(
             // Name & Email
             Text(
                 text = adminName,
-                color = NeutralWhite,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = adminEmail,
-                color = NeutralMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center
             )
@@ -183,8 +183,8 @@ fun ProfileScreen(
             // BALANCE CARD (Neon Styled)
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                border = BorderStroke(1.dp, SlateBorder),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Row(
@@ -197,7 +197,7 @@ fun ProfileScreen(
                     Column {
                         Text(
                             text = "ESTIMATED PLATFORM VALUE",
-                            color = NeutralMuted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -230,14 +230,14 @@ fun ProfileScreen(
             // API SETTINGS CARD
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                border = BorderStroke(1.dp, SlateBorder),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "API CONNECTION DETAILS",
-                        color = NeutralMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -251,13 +251,13 @@ fun ProfileScreen(
                         Icon(
                             imageVector = Icons.Default.Link,
                             contentDescription = "URL",
-                            tint = StableCyan,
+                            tint = MaterialTheme.colorScheme.secondary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
-                            Text(text = "API Base Endpoint", color = NeutralMuted, fontSize = 9.sp)
-                            Text(text = baseUrl, color = NeutralWhite, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(text = "API Base Endpoint", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
+                            Text(text = baseUrl, color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
@@ -273,15 +273,15 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Default.VpnKey,
                                 contentDescription = "Token",
-                                tint = NeonIndigo,
+                                tint = MaterialTheme.colorScheme.tertiary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Column {
-                                Text(text = "Authorization Token", color = NeutralMuted, fontSize = 9.sp)
+                                Text(text = "Authorization Token", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
                                 Text(
                                     text = if (token.length > 20) "${token.take(10)}...${token.takeLast(10)}" else token,
-                                    color = NeutralWhite,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -300,7 +300,7 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Default.ContentCopy,
                                 contentDescription = "Copy",
-                                tint = NeutralMuted,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -323,13 +323,13 @@ fun ProfileScreen(
                 Icon(
                     imageVector = Icons.Default.Logout,
                     contentDescription = "Logout",
-                    tint = SlateBackground,
+                    tint = MaterialTheme.colorScheme.background,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "LOG OUT OF SYSTEM",
-                    color = SlateBackground,
+                    color = MaterialTheme.colorScheme.background,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -340,7 +340,7 @@ fun ProfileScreen(
             // App Footer
             Text(
                 text = "IRENGCLOUD ADMIN CONSOLE v1.0.0",
-                color = NeutralMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -358,8 +358,8 @@ fun StatCard(
 ) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = SlateSurface),
-        border = BorderStroke(1.dp, SlateBorder),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(
@@ -371,20 +371,20 @@ fun StatCard(
             Icon(
                 imageVector = icon,
                 contentDescription = title,
-                tint = NeonCyan,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = value,
-                color = NeutralWhite,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = title,
-                color = NeutralMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 9.sp,
                 textAlign = TextAlign.Center
             )
